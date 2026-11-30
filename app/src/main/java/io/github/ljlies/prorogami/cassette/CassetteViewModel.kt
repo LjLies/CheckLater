@@ -58,7 +58,8 @@ class CassetteViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             val latest = withContext(Dispatchers.IO) { store.latest() }
-            if (latest != null && latest.isCassette) show(latest, fresh = false)
+            // Unless a cassette was read meanwhile (the app was opened by holding one)
+            if (latest != null && latest.isCassette && _state.value.dump == null) show(latest, fresh = false)
         }
     }
 
@@ -67,6 +68,15 @@ class CassetteViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(reading = true, note = null) }
         viewModelScope.launch {
             if (pending != null) write(tag, pending) else read(tag)
+        }
+    }
+
+    /** A cassette read by NfcEntryActivity while the app was closed. */
+    fun onScan(dump: CassetteDump) {
+        if (!dump.isCassette) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { store.add(dump) }
+            show(dump, fresh = true)
         }
     }
 

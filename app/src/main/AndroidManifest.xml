@@ -22,7 +22,17 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Holding a cassette to the phone opens the app -->
+        </activity>
+
+        <!-- Holding a cassette to the phone opens the app; other ISO 15693 tags don't (they're
+             passed on to the other apps that take them) -->
+        <activity
+            android:name=".NfcEntryActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.nfc.action.TECH_DISCOVERED" />
             </intent-filter>

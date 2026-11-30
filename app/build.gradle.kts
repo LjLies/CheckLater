@@ -28,8 +28,8 @@ android {
         applicationId = "io.github.ljlies.prorogami"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-beta1"
+        versionCode = 2
+        versionName = "0.1.0-beta2"
         buildConfigField("String", "SOURCE_URL", "\"https://github.com/LjLies/accuchek\"")
     }
 

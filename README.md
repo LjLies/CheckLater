@@ -20,7 +20,7 @@ never past today. The test count is kept, the lot's expiry date is never touched
 change can be undone. If the meter still refuses an extended cassette, take its batteries out for a
 moment and set the clock again: until then the meter can remember a cassette it has seen.
 
-Holding a cassette to the phone opens the app even when it's closed. Every scan stays on the phone
+Holding a cassette to the phone opens the app even when it's closed; other NFC tags of the same kind don't (they're recognised by the lot data's checksums and passed on to other apps). Every scan stays on the phone
 and can be exported as a `.zip` from the settings.
 
 ### Use it responsibly
@@ -44,7 +44,7 @@ An NXP ICODE SLI (ISO 15693): 28 blocks of 4 bytes.
 
 | Blocks | Contents | Lock |
 |---|---|---|
-| 0–21 | The lot's data: calibration, lot expiry (encoding not known) | locked at the factory |
+| 0–21 | The lot's data: calibration, lot expiry. Block 0 is two bytes and their CRC; the last two bytes of block 21 are the CRC of blocks 1–21 before them (both CRC-16/KERMIT, little-endian) | locked at the factory |
 | 22–23 | What the meter writes (below) | writable |
 | 24–27 | Zero | locked |
 

@@ -5,17 +5,17 @@ package io.github.ljlies.prorogami
 
 import android.content.Intent
 import android.nfc.NfcAdapter
-import android.nfc.Tag
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.mutableStateOf
+import io.github.ljlies.prorogami.cassette.CassetteDump
 import io.github.ljlies.prorogami.cassette.CassetteViewModel
 import io.github.ljlies.prorogami.ui.AppRoot
 import io.github.ljlies.prorogami.ui.ProrogaMiTheme
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
     private val cassettes: CassetteViewModel by viewModels()
@@ -55,12 +55,15 @@ class MainActivity : AppCompatActivity() {
         NfcAdapter.getDefaultAdapter(this)?.disableReaderMode(this)
     }
 
-    /** A cassette held to the phone while the app was closed opens it with the tag. */
+    /** A cassette held to the phone while the app was closed: NfcEntryActivity read it already. */
     private fun handleTagIntent(intent: Intent?) {
-        if (intent?.action != NfcAdapter.ACTION_TECH_DISCOVERED) return
-        val tag = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
-        else @Suppress("DEPRECATION") intent.getParcelableExtra(NfcAdapter.EXTRA_TAG)
-        tag?.let { cassettes.onTag(it) }
+        val scan = intent?.takeIf { it.action == ACTION_SHOW_SCAN }?.getStringExtra(EXTRA_SCAN) ?: return
+        runCatching { CassetteDump.fromJson(JSONObject(scan)) }.getOrNull()?.let { cassettes.onScan(it) }
         setIntent(Intent(this, MainActivity::class.java))
+    }
+
+    companion object {
+        const val ACTION_SHOW_SCAN = "io.github.ljlies.prorogami.SHOW_SCAN"
+        const val EXTRA_SCAN = "scan"
     }
 }

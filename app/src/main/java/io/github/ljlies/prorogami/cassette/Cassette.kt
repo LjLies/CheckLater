@@ -25,8 +25,22 @@ class CassetteDump(
 ) {
     val uidHex: String get() = uid.hex()
 
-    /** Looks like a cassette: 28 blocks of 4 bytes. */
-    val isCassette: Boolean get() = blocks.size == BLOCKS && blocks.all { it.size == 4 }
+    /** A cassette: 28 blocks of 4 bytes, and lot data whose checksums are right. */
+    val isCassette: Boolean get() = blocks.size == BLOCKS && blocks.all { it.size == 4 } && lotDataOk
+
+    /**
+     * The lot data carries two CRC-16/KERMIT checksums, stored little-endian: block 0 is two bytes
+     * and their checksum, and the last two bytes of block 21 are the checksum of everything from
+     * block 1 up to them.
+     */
+    val lotDataOk: Boolean
+        get() {
+            if (blocks.size < STATE_BLOCK) return false
+            val data = blocks.take(STATE_BLOCK).fold(ByteArray(0)) { a, b -> a + b }
+            fun stored(at: Int) = (data[at].toInt() and 0xff) or ((data[at + 1].toInt() and 0xff) shl 8)
+            return MeterState.crc16Kermit(data.copyOfRange(0, 2)) == stored(2) &&
+                MeterState.crc16Kermit(data.copyOfRange(4, data.size - 2)) == stored(data.size - 2)
+        }
 
     val state: MeterState get() = MeterState.decode(blocks[STATE_BLOCK], blocks[STATE_BLOCK + 1])
 

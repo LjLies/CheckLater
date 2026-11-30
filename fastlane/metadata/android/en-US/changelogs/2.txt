@@ -1,0 +1,1 @@
+Other NFC tags no longer open the app: only real cassettes do, recognised by the checksums of their lot data.

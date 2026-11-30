@@ -1,0 +1,1 @@
+Gli altri tag NFC non aprono più l'app: solo le vere cassette, riconosciute dai checksum dei dati del lotto.
