@@ -62,6 +62,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
     volatile byte[] armedData;
     volatile byte[] armedExpectedOld;
     volatile Dump last;
+    volatile String lastSaved = "";
 
     // ---------------------------------------------------------------- data
 
@@ -259,7 +260,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
             else {
                 Dump d = readAll(v, tag.getId());
                 saveAndShow(d);
-                status("Read OK (" + d.blocks.length + " blocks). Saved." + (d.locked == null ? "\nLock status not available." : ""), false);
+                status("Read OK (" + d.blocks.length + " blocks).\n" + lastSaved + (d.locked == null ? "\nLock status not available." : ""), false);
             }
         } catch (Exception e) {
             boolean wasArmed = mode != MODE_READ;
@@ -289,7 +290,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         mode = MODE_READ;
         Dump after = readAll(v, uid);
         saveAndShow(after);
-        if (Arrays.equals(now, armedData)) status("WRITE OK. Block " + blk + " = " + hex(now) + " (verified).\nBack in read mode.", false);
+        if (Arrays.equals(now, armedData)) status("WRITE OK. Block " + blk + " = " + hex(now) + " (verified).\n" + lastSaved + "\nBack in read mode.", false);
         else status("WRITE FAILED. Block " + blk + " is " + hex(now) + (err != null ? "\nTag said: " + err : "") + "\nBack in read mode.", true);
     }
 
@@ -389,11 +390,18 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         String json = d.toJson().toString(2);
         File orig = originalFile(d.uid);
         if (!orig.exists()) write(orig, json);
-        write(new File(dir(), hex(d.uid) + "_" + new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(new Date(d.time)) + ".json"), json);
+        String name = hex(d.uid) + "_" + new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US).format(new Date(d.time)) + ".json";
+        write(new File(dir(), name), json);
         last = d;
+        int count = 0;
+        File[] all = dir().listFiles();
+        if (all != null) for (File f : all) if (f.getName().startsWith(hex(d.uid)) && !f.getName().endsWith("_original.json")) count++;
+        lastSaved = "Saved " + new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date(d.time))
+                + " (scan #" + count + " of this cassette)";
 
         Dump o = Dump.fromJson(new String(Files.readAllBytes(orig.toPath()), StandardCharsets.UTF_8));
         StringBuilder sb = new StringBuilder();
+        sb.append(lastSaved).append('\n');
         sb.append("UID ").append(hex(d.uid)).append('\n');
         sb.append("sysinfo ").append(d.sysInfo == null ? "?" : hex(d.sysInfo)).append('\n');
         sb.append("blk  data      lock  original\n");
