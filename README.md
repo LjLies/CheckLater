@@ -21,18 +21,28 @@ It exists to find out how the meter tracks the **90-day in-use period** and the 
 
 | Byte | Meaning |
 |---|---|
-| 0–1 | First-use day number, little-endian, days since 1989-07-06 |
+| 0–1 | First-use stamp, little-endian, from the meter's internal counter |
 | 2 | Tests used (0–50) |
 | 3–4 | CRC-16/KERMIT (poly 0x1021 reflected, init 0, no final XOR) of bytes 0–2, little-endian |
 
 Byte 3 is the last byte of block 22 and byte 4 the first byte of block 23. The remaining 3 bytes of
-block 23 are zero. Examples: `ba2e328a 52…` = first use 2022-04-06, 50 used; `5d35010f a5…` = first
-use 2026-11-30, 1 used. Writing all zeros made the meter treat a cassette as new: it showed the lot
-expiry date and 50 tests. A wrong CRC makes the meter report 0 tests. The fixed lot expiry is somewhere
-in the locked blocks 0–21, not yet decoded.
+block 23 are zero. A new cassette is all zeros, which also has a valid CRC.
 
-Source for the "reportedly" parts: a 2015 user report,
-<https://www.test-poloska.ru/novosti/test-kassety-akku-chek-mobayl-rasskaz-polzovatelya/>.
+What the experiments showed:
+
+- The meter writes the stamp and the count **when it first winds the tape**, not on insertion.
+- The stamp is **not calendar time**. It appears to count 6-hour units of the meter's internal
+  counter, which ignores the user-set clock and probably only runs while the meter has power. The
+  only reliable "now" is a value the meter itself wrote (13661 on 2026-11-30 around 13:57 CET for
+  the test meter).
+- The 90-day limit is checked against the stamp on the chip: with the stamp 345 units (86 days)
+  before the meter's "now" a cassette was accepted, at 375 units (94 days) it was rejected as
+  "defective" before winding. That fits 90 days = 360 units.
+- The test count is read from the chip on every insertion. A wrong CRC makes the meter report 0 tests.
+- The meter can also remember a cassette it has seen. A battery reset clears that memory, but not
+  the stored readings.
+- The fixed lot expiry (30 Jan 2024 for lot 278759) is somewhere in the locked blocks 0–21, in an
+  unknown encoding.
 
 ## Safety built into the app
 
@@ -54,10 +64,13 @@ key (`keystore/`), so new versions install over old ones without losing data.
 1. Install the APK. From the latest *Build APK* run under the Actions tab, download the
    `CassetteTool-apk` artifact, unzip it, and allow installs from unknown sources.
 2. **Read:** open the app and hold the phone flat on the cassette's label. The screen shows the decoded
-   meter state (first-use date, +90 days, tests used and left, CRC), then each block as **LOCK** or
+   meter state (first-use stamp, days of the 90-day period left, tests used and left, CRC), then each block as **LOCK** or
    **open**, with `was …` where it differs from the original.
-3. **Set first-use date:** after a read, enter a date (blank = today), tap *Arm set first-use date*,
-   then tap the cassette. The test count is kept and the CRC recalculated. Future dates are refused.
+3. **Set first use:** the app estimates the meter's counter ("meter-now") from an anchor, a stamp the
+   meter wrote plus 4 units per day since. After a read, enter how many days before meter-now the
+   first use should be (blank = 1), tap *Arm set first use*, then tap the cassette. The test count is
+   kept and the CRC recalculated. After the meter winds a **new** cassette for the first time, scan it
+   and tap *Use last scan's first use as meter-now anchor* to keep the estimate accurate.
 4. **Raw write:** enter a block (22–27) and 8 hex digits, tap *Arm raw write*, then tap the cassette.
 5. **Restore:** *Arm restore original*, then tap the cassette. This writes back the very first scan,
    including the test count from that time.

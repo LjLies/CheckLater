@@ -8,7 +8,7 @@ BT="$SDK/build-tools/35.0.0"; JAR="$SDK/platforms/android-35/android.jar"
 OUT=build-manual; rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/dex"
 sed 's|<manifest |<manifest package="org.cassettetool" |' app/src/main/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$JAR" --manifest "$OUT/AndroidManifest.xml" \
-  --min-sdk-version 21 --target-sdk-version 34 --version-code 4 --version-name 0.4
+  --min-sdk-version 21 --target-sdk-version 34 --version-code 5 --version-name 0.5
 javac -nowarn -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/classes" $(find app/src/main/java -name '*.java') 2>"$OUT/javac.log" || { cat "$OUT/javac.log"; exit 1; }
 "$BT/d8" --min-api 21 --lib "$JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
 (cd "$OUT/dex" && zip -q ../unsigned.apk classes.dex)

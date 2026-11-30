@@ -54,7 +54,8 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
 
     NfcAdapter nfc;
     TextView statusView, dumpView;
-    EditText blockEdit, dataEdit, dateEdit;
+    EditText blockEdit, dataEdit, daysEdit;
+    TextView anchorView;
 
     volatile int mode = MODE_READ;
     volatile byte[] armedUid;
@@ -135,14 +136,17 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         dataEdit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         row.addView(dataEdit, new LinearLayout.LayoutParams(0, -2, 2));
 
+        anchorView = new TextView(this);
+        root.addView(anchorView);
+        root.addView(button("Use last scan's first use as meter-now anchor", 7));
         TextView h1 = new TextView(this);
-        h1.setText("First-use date (blank = today). Keeps the test count.");
+        h1.setText("\nSet first use to N days before meter-now (blank = 1). Keeps the test count.");
         root.addView(h1);
-        dateEdit = new EditText(this);
-        dateEdit.setHint("YYYY-MM-DD");
-        dateEdit.setInputType(InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_DATE);
-        root.addView(dateEdit);
-        root.addView(button("Arm set first-use date (then tap cassette)", 6));
+        daysEdit = new EditText(this);
+        daysEdit.setHint("days, 0-89");
+        daysEdit.setInputType(InputType.TYPE_CLASS_NUMBER);
+        root.addView(daysEdit);
+        root.addView(button("Arm set first use (then tap cassette)", 6));
 
         TextView h2 = new TextView(this);
         h2.setText("\nRaw write (blocks 22-27):");
@@ -166,6 +170,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         sv.addView(root);
         setContentView(sv);
 
+        showAnchor();
         if (nfc == null) status("This phone has no NFC.", true);
         else showReadPrompt();
     }
@@ -182,7 +187,8 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
                     case 3: mode = MODE_READ; showReadPrompt(); break;
                     case 4: copyLast(); break;
                     case 5: shareAll(); break;
-                    case 6: armSetDate(); break;
+                    case 6: armSetFirstUse(); break;
+                    case 7: setAnchorFromLast(); break;
                 }
             }
         });
@@ -246,20 +252,47 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         arm(d, new int[]{blk}, new byte[][]{data}, "RAW WRITE");
     }
 
-    void armSetDate() {
+    // ---- meter-now anchor: a stamp the meter itself wrote, and the phone time of that scan.
+    // Default: the value the meter wrote on 2026-11-30 at about 13:57 CET.
+    static final int DEFAULT_ANCHOR = 13661;
+    static final long DEFAULT_ANCHOR_TIME = 1796043420000L;
+
+    int anchorStamp() { return getSharedPreferences("p", MODE_PRIVATE).getInt("anchorStamp", DEFAULT_ANCHOR); }
+    long anchorTime() { return getSharedPreferences("p", MODE_PRIVATE).getLong("anchorTime", DEFAULT_ANCHOR_TIME); }
+    int meterNow(long t) { return CassetteState.estimateNow(anchorStamp(), anchorTime(), t); }
+
+    void showAnchor() {
+        final String t = "Meter-now estimate: " + meterNow(System.currentTimeMillis()) + "  (anchor " + anchorStamp() + " at "
+                + new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(new Date(anchorTime())) + ", +4 per day)";
+        runOnUiThread(new Runnable() { @Override public void run() { anchorView.setText(t); } });
+    }
+
+    void setAnchorFromLast() {
+        Dump d = last;
+        if (d == null || d.blocks.length < 24) { status("Scan a cassette first.", true); return; }
+        CassetteState st = CassetteState.decode(d.blocks[22], d.blocks[23]);
+        if (st.isNew || !st.crcOk) { status("This cassette has no valid first-use value.", true); return; }
+        getSharedPreferences("p", MODE_PRIVATE).edit().putInt("anchorStamp", st.stamp).putLong("anchorTime", d.time).apply();
+        showAnchor();
+        info("Anchor set to " + st.stamp + ".\nOnly do this right after the meter wound a NEW cassette for the first time; "
+                + "otherwise the estimate will be wrong.");
+    }
+
+    void armSetFirstUse() {
         Dump d = last;
         if (d == null || d.blocks.length < 24) { status("Scan the cassette first, then arm.", true); return; }
         CassetteState st = CassetteState.decode(d.blocks[22], d.blocks[23]);
-        if (st.isNew) { status("This cassette has never been in a meter; there is no date to change.", true); return; }
-        if (!st.crcOk) { status("Blocks 22-23 have a bad CRC, so the test count can't be trusted. Restore the original first.", true); return; }
-        String s = dateEdit.getText().toString().trim();
-        int today = CassetteState.today();
-        int day = s.isEmpty() ? today : CassetteState.parseDate(s);
-        if (day < 0) { status("Date must be YYYY-MM-DD, e.g. " + CassetteState.dateOf(today) + ".", true); return; }
-        if (day > today) { status("Refused: a date in the future could confuse the meter.", true); return; }
-        if (day == st.day) { status("First-use date is already " + CassetteState.dateOf(day) + ".", true); return; }
-        byte[][] nb = st.withDay(day);
-        arm(d, new int[]{22, 23}, nb, "SET FIRST-USE DATE " + CassetteState.dateOf(st.day) + " -> " + CassetteState.dateOf(day)
+        if (st.isNew) { status("This cassette has never been wound by a meter; nothing to change.", true); return; }
+        if (!st.crcOk) { status("Blocks 22-23 have a bad CRC, so the test count can't be trusted. Restore first.", true); return; }
+        String s = daysEdit.getText().toString().trim();
+        int n;
+        try { n = s.isEmpty() ? 1 : Integer.parseInt(s); } catch (NumberFormatException e) { n = -1; }
+        if (n < 0 || n > 89) { status("Enter 0 to 89 days.", true); return; }
+        int now = meterNow(System.currentTimeMillis());
+        int stamp = now - n * CassetteState.UNITS_PER_DAY;
+        if (stamp == st.stamp) { status("First use is already " + stamp + ".", true); return; }
+        byte[][] nb = st.withStamp(stamp);
+        arm(d, new int[]{22, 23}, nb, "SET FIRST USE " + st.stamp + " -> " + stamp + " (" + n + " days before meter-now " + now + ")"
                 + "\n(tests used stays " + st.used + ")");
     }
 
@@ -465,7 +498,8 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         sb.append(lastSaved).append('\n');
         sb.append("UID ").append(hex(d.uid)).append('\n');
         sb.append("sysinfo ").append(d.sysInfo == null ? "?" : hex(d.sysInfo)).append('\n');
-        if (d.blocks.length >= 24) sb.append(CassetteState.decode(d.blocks[22], d.blocks[23]).describe()).append('\n');
+        if (d.blocks.length >= 24) sb.append(CassetteState.decode(d.blocks[22], d.blocks[23]).describe(meterNow(d.time))).append('\n');
+        showAnchor();
         sb.append("blk  data      lock  original\n");
         for (int i = 0; i < d.blocks.length; i++) {
             sb.append(String.format(Locale.US, "%3d  %s  %s", i, hex(d.blocks[i]),
@@ -504,7 +538,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
                 try {
                     Dump d = Dump.fromJson(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
                     String st = d.blocks.length >= 24
-                            ? CassetteState.decode(d.blocks[22], d.blocks[23]).describe().replace("Meter state: ", "").replace("\n  ", ", ")
+                            ? CassetteState.decode(d.blocks[22], d.blocks[23]).describe(meterNow(d.time)).replace("Meter state: ", "").replace("\n  ", ", ")
                             : "?";
                     lines.add(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date(d.time)) + "  " + hex(d.uid)
                             + "  " + (d.blocks.length >= 24 ? hex(d.blocks[22]) + " " + hex(d.blocks[23]) : "") + "  " + st);
