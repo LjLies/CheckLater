@@ -54,13 +54,16 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
 
     NfcAdapter nfc;
     TextView statusView, dumpView;
-    EditText blockEdit, dataEdit;
+    EditText blockEdit, dataEdit, dateEdit;
 
     volatile int mode = MODE_READ;
     volatile byte[] armedUid;
-    volatile int armedBlock;
-    volatile byte[] armedData;
-    volatile byte[] armedExpectedOld;
+    // An armed write is a list of (block, value expected before, value to write).
+    // Each block must hold either its expected old value or already the new one, so a
+    // retry after an interrupted write is safe and simply finishes the job.
+    volatile int[] armedBlocks;
+    volatile byte[][] armedOld, armedNew;
+    volatile String armedLabel;
     volatile Dump last;
     volatile String lastSaved = "";
 
@@ -131,9 +134,21 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         dataEdit.setTypeface(Typeface.MONOSPACE);
         dataEdit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         row.addView(dataEdit, new LinearLayout.LayoutParams(0, -2, 2));
-        root.addView(row);
 
-        root.addView(button("Arm write (then tap cassette)", 1));
+        TextView h1 = new TextView(this);
+        h1.setText("First-use date (blank = today). Keeps the test count.");
+        root.addView(h1);
+        dateEdit = new EditText(this);
+        dateEdit.setHint("YYYY-MM-DD");
+        dateEdit.setInputType(InputType.TYPE_CLASS_DATETIME | InputType.TYPE_DATETIME_VARIATION_DATE);
+        root.addView(dateEdit);
+        root.addView(button("Arm set first-use date (then tap cassette)", 6));
+
+        TextView h2 = new TextView(this);
+        h2.setText("\nRaw write (blocks 22-27):");
+        root.addView(h2);
+        root.addView(row);
+        root.addView(button("Arm raw write (then tap cassette)", 1));
         root.addView(button("Arm restore original (then tap cassette)", 2));
         root.addView(button("Cancel / back to read mode", 3));
         root.addView(button("Copy last dump", 4));
@@ -167,6 +182,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
                     case 3: mode = MODE_READ; showReadPrompt(); break;
                     case 4: copyLast(); break;
                     case 5: shareAll(); break;
+                    case 6: armSetDate(); break;
                 }
             }
         });
@@ -227,13 +243,50 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         if (originalFile(d.uid).exists() == false) { status("No original backup for this cassette; scan it again first.", true); return; }
         byte[] data = unhex(hx);
         if (Arrays.equals(data, d.blocks[blk])) { status("Block " + blk + " already contains " + hx + ". Nothing to do.", true); return; }
+        arm(d, new int[]{blk}, new byte[][]{data}, "RAW WRITE");
+    }
+
+    void armSetDate() {
+        Dump d = last;
+        if (d == null || d.blocks.length < 24) { status("Scan the cassette first, then arm.", true); return; }
+        CassetteState st = CassetteState.decode(d.blocks[22], d.blocks[23]);
+        if (st.isNew) { status("This cassette has never been in a meter; there is no date to change.", true); return; }
+        if (!st.crcOk) { status("Blocks 22-23 have a bad CRC, so the test count can't be trusted. Restore the original first.", true); return; }
+        String s = dateEdit.getText().toString().trim();
+        int today = CassetteState.today();
+        int day = s.isEmpty() ? today : CassetteState.parseDate(s);
+        if (day < 0) { status("Date must be YYYY-MM-DD, e.g. " + CassetteState.dateOf(today) + ".", true); return; }
+        if (day > today) { status("Refused: a date in the future could confuse the meter.", true); return; }
+        if (day == st.day) { status("First-use date is already " + CassetteState.dateOf(day) + ".", true); return; }
+        byte[][] nb = st.withDay(day);
+        arm(d, new int[]{22, 23}, nb, "SET FIRST-USE DATE " + CassetteState.dateOf(st.day) + " -> " + CassetteState.dateOf(day)
+                + "\n(tests used stays " + st.used + ")");
+    }
+
+    void arm(Dump d, int[] blocks, byte[][] news, String label) {
+        if (!originalFile(d.uid).exists()) { status("No original backup for this cassette; scan it again first.", true); return; }
+        java.util.ArrayList<Integer> bl = new java.util.ArrayList<Integer>();
+        java.util.ArrayList<byte[]> nw = new java.util.ArrayList<byte[]>(), ol = new java.util.ArrayList<byte[]>();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < blocks.length; i++) {
+            int blk = blocks[i];
+            if (blk < FIRST_WRITABLE || blk > LAST_WRITABLE) { status("Refused: block " + blk + " is outside 22-27.", true); return; }
+            if (d.locked != null && d.locked[blk]) { status("Block " + blk + " is LOCKED on this cassette.", true); return; }
+            if (Arrays.equals(d.blocks[blk], news[i])) continue;
+            bl.add(blk); nw.add(news[i].clone()); ol.add(d.blocks[blk].clone());
+            sb.append("block ").append(blk).append(": ").append(hex(d.blocks[blk])).append(" -> ").append(hex(news[i])).append('\n');
+        }
+        if (bl.isEmpty()) { status("Nothing to change.", true); return; }
+        int[] ba = new int[bl.size()];
+        for (int i = 0; i < ba.length; i++) ba[i] = bl.get(i);
         armedUid = d.uid;
-        armedBlock = blk;
-        armedData = data;
-        armedExpectedOld = d.blocks[blk].clone();
+        armedBlocks = ba;
+        armedNew = nw.toArray(new byte[0][]);
+        armedOld = ol.toArray(new byte[0][]);
+        armedLabel = label;
         mode = MODE_WRITE;
-        info("WRITE ARMED\nCassette " + hex(d.uid) + "\nBlock " + blk + ": " + hex(armedExpectedOld) + "  ->  " + hx
-                + "\n\nNow hold the phone on THE SAME cassette and keep still until it says done.");
+        info(label + " ARMED\nCassette " + hex(d.uid) + "\n" + sb
+                + "\nNow hold the phone on THE SAME cassette and keep still until it says done.");
     }
 
     void armRestore() {
@@ -263,11 +316,10 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
                 status("Read OK (" + d.blocks.length + " blocks).\n" + lastSaved + (d.locked == null ? "\nLock status not available." : ""), false);
             }
         } catch (Exception e) {
-            boolean wasArmed = mode != MODE_READ;
-            mode = MODE_READ;
+            boolean armed = mode != MODE_READ;
             status("Communication failed: " + e.getMessage()
-                    + (wasArmed ? "\nDISARMED. A write may or may not have happened." : "")
-                    + "\nHold still and tap again to re-read.", true);
+                    + (armed ? "\nSTILL ARMED. A write may be half done; tapping again safely finishes it (or press Cancel)."
+                             : "\nHold still and tap again.") , true);
         } finally {
             try { v.close(); } catch (IOException ignored) {}
         }
@@ -277,21 +329,30 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         if (!Arrays.equals(uid, armedUid)) { status("Different cassette (" + hex(uid) + "). Nothing written. Tap the armed one.", true); return; }
         Dump before = readAll(v, uid);
         saveAndShow(before);
-        int blk = armedBlock;
-        if (!Arrays.equals(before.blocks[blk], armedExpectedOld)) {
-            mode = MODE_READ;
-            status("Block " + blk + " changed since you armed the write (now " + hex(before.blocks[blk]) + "). Nothing written; disarmed.", true);
-            return;
+        int[] bl = armedBlocks;
+        for (int i = 0; i < bl.length; i++) {
+            byte[] cur = before.blocks[bl[i]];
+            if (!Arrays.equals(cur, armedOld[i]) && !Arrays.equals(cur, armedNew[i])) {
+                mode = MODE_READ;
+                status("Block " + bl[i] + " holds " + hex(cur) + ", which is neither the value it had when armed nor the target. Nothing written; disarmed.", true);
+                return;
+            }
+            if (before.locked != null && before.locked[bl[i]]) { mode = MODE_READ; status("Block " + bl[i] + " is locked. Nothing written.", true); return; }
         }
-        if (before.locked != null && before.locked[blk]) { mode = MODE_READ; status("Block " + blk + " is locked. Nothing written.", true); return; }
-
-        String err = writeBlock(v, uid, blk, armedData);
-        byte[] now = readBlock(v, uid, blk);
-        mode = MODE_READ;
-        Dump after = readAll(v, uid);
-        saveAndShow(after);
-        if (Arrays.equals(now, armedData)) status("WRITE OK. Block " + blk + " = " + hex(now) + " (verified).\n" + lastSaved + "\nBack in read mode.", false);
-        else status("WRITE FAILED. Block " + blk + " is " + hex(now) + (err != null ? "\nTag said: " + err : "") + "\nBack in read mode.", true);
+        StringBuilder sb = new StringBuilder();
+        boolean ok = true;
+        for (int i = 0; i < bl.length && ok; i++) {
+            if (Arrays.equals(before.blocks[bl[i]], armedNew[i])) { sb.append("block ").append(bl[i]).append(" already done\n"); continue; }
+            String err = writeBlock(v, uid, bl[i], armedNew[i]);
+            byte[] now = readBlock(v, uid, bl[i]);
+            boolean good = Arrays.equals(now, armedNew[i]);
+            ok = good;
+            sb.append("block ").append(bl[i]).append(" = ").append(hex(now)).append(good ? " ok\n" : " FAILED" + (err != null ? " (" + err + ")" : "") + "\n");
+        }
+        if (ok) mode = MODE_READ;
+        saveAndShow(readAll(v, uid));
+        if (ok) status(armedLabel + "\nDONE, verified.\n" + sb + lastSaved + "\nBack in read mode.", false);
+        else status(armedLabel + "\nNOT FINISHED:\n" + sb + "Still armed: hold still and tap again to finish, or Cancel.", true);
     }
 
     void doRestore(NfcV v, byte[] uid) throws Exception {
@@ -404,6 +465,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         sb.append(lastSaved).append('\n');
         sb.append("UID ").append(hex(d.uid)).append('\n');
         sb.append("sysinfo ").append(d.sysInfo == null ? "?" : hex(d.sysInfo)).append('\n');
+        if (d.blocks.length >= 24) sb.append(CassetteState.decode(d.blocks[22], d.blocks[23]).describe()).append('\n');
         sb.append("blk  data      lock  original\n");
         for (int i = 0; i < d.blocks.length; i++) {
             sb.append(String.format(Locale.US, "%3d  %s  %s", i, hex(d.blocks[i]),

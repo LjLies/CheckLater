@@ -13,10 +13,23 @@ It exists to find out how the meter tracks the **90-day in-use period** and the 
   is a per-block, **permanent** write lock.
 - Blocks 0–21: identical across cassettes of the same lot. Lot data: calibration, expiry, etc.
   Reportedly locked at the factory.
-- Blocks 22–23: per-cassette state written by the meter. Reportedly `00000000 00000000` on a new
-  cassette. On two fully used cassettes they held `192f32e1 ab` and `ba2e328a 52`. The third byte is
-  `0x32` = 50 on both, possibly the number of tests used.
-- Blocks 24–27: zero.
+- Blocks 22–23: the only writable blocks. The meter keeps its per-cassette state here, in 5 bytes
+  (decoded from three real samples; see below). A new cassette has all zeros.
+- Blocks 24–27: zero, locked.
+
+### Meter state in blocks 22–23
+
+| Byte | Meaning |
+|---|---|
+| 0–1 | First-use day number, little-endian, days since 1989-07-06 |
+| 2 | Tests used (0–50) |
+| 3–4 | CRC-16/KERMIT (poly 0x1021 reflected, init 0, no final XOR) of bytes 0–2, little-endian |
+
+Byte 3 is the last byte of block 22 and byte 4 the first byte of block 23. The remaining 3 bytes of
+block 23 are zero. Examples: `ba2e328a 52…` = first use 2022-04-06, 50 used; `5d35010f a5…` = first
+use 2026-11-30, 1 used. Writing all zeros made the meter treat a cassette as new: it showed the lot
+expiry date and 50 tests. A wrong CRC makes the meter report 0 tests. The fixed lot expiry is somewhere
+in the locked blocks 0–21, not yet decoded.
 
 Source for the "reportedly" parts: a 2015 user report,
 <https://www.test-poloska.ru/novosti/test-kassety-akku-chek-mobayl-rasskaz-polzovatelya/>.
@@ -40,22 +53,17 @@ key (`keystore/`), so new versions install over old ones without losing data.
 
 1. Install the APK. From the latest *Build APK* run under the Actions tab, download the
    `CassetteTool-apk` artifact, unzip it, and allow installs from unknown sources.
-2. **Read:** open the app and hold the phone flat on the cassette's label until the table appears.
-   The table shows each block, whether it is **LOCK**ed or **open**, and `was …` where a block differs
-   from the original.
-3. **Write:** after a read, enter a block (22–27) and 8 hex digits, tap *Arm write*, then hold the
-   phone on the same cassette until it says WRITE OK or WRITE FAILED.
-4. **Restore:** read the cassette, tap *Arm restore original*, then tap the cassette.
+2. **Read:** open the app and hold the phone flat on the cassette's label. The screen shows the decoded
+   meter state (first-use date, +90 days, tests used and left, CRC), then each block as **LOCK** or
+   **open**, with `was …` where it differs from the original.
+3. **Set first-use date:** after a read, enter a date (blank = today), tap *Arm set first-use date*,
+   then tap the cassette. The test count is kept and the CRC recalculated. Future dates are refused.
+4. **Raw write:** enter a block (22–27) and 8 hex digits, tap *Arm raw write*, then tap the cassette.
+5. **Restore:** *Arm restore original*, then tap the cassette. This writes back the very first scan,
+   including the test count from that time.
 
-## Suggested experiments
-
-1. Read both old cassettes and note which blocks are locked.
-2. Insert an old cassette in the meter and note the exact message. It will probably say "expired",
-   which may hide everything else.
-3. Change `0x32` to `0x31` in block 22, reinsert, and compare the message. Then try
-   `00000000` / `00000000` in blocks 22 and 23. Restore afterwards.
-4. With in-date cassettes: dump after **every** test, and dump one that became unusable after being
-   removed mid-use. That is what will decode blocks 22–23.
+If contact is lost during a write, the app stays armed: tapping again safely finishes the job, because
+each block must hold either its old value or the target value before anything is written.
 
 ## Building
 
