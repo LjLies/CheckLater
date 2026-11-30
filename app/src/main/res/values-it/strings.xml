@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings">Impostazioni</string>
+    <string name="back">Indietro</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annulla</string>
+    <string name="clear">Cancella</string>
+    <string name="set">Imposta</string>
+    <string name="change">Cambia</string>
+    <string name="invalid">Non valido</string>
+
+    <string name="nfc_missing">Questo telefono non ha l\'NFC, quindi non può leggere le cassette.</string>
+    <string name="nfc_off">L\'NFC è spento. Accendilo per leggere le cassette.</string>
+    <string name="nfc_open_settings">Impostazioni NFC</string>
+
+    <string name="scan_title">Avvicina una cassetta al telefono</string>
+    <string name="scan_body">Appoggia il retro del telefono sull\'etichetta della cassetta, dove c\'è il chip, e tienilo fermo un momento.</string>
+    <string name="scan_again">Avvicina un\'altra cassetta per leggerla</string>
+
+    <string name="hold_title">Avvicina la cassetta al telefono</string>
+    <string name="hold_extend">Il primo uso passa dal %1$s al %2$s.</string>
+    <string name="hold_undo">Il primo uso torna dal %1$s al %2$s.</string>
+    <string name="hold_still">Tienila ferma finché non ha finito. Se si interrompe, riavvicinala.</string>
+
+    <string name="status_new">Nuova</string>
+    <string name="status_in_use">In uso</string>
+    <string name="status_period_over">90 giorni passati</string>
+    <string name="status_used_up">Esaurita</string>
+    <string name="status_lot_expired">Lotto scaduto</string>
+    <string name="status_unreadable">Il glucometro non la accetta</string>
+    <string name="usable_until">Usabile fino al %s</string>
+    <string name="ended_on">Finita il %s</string>
+    <string name="new_body">Il glucometro fa partire i 90 giorni al primo uso.</string>
+    <plurals name="tests_left_short">
+        <item quantity="one">test rimasto</item>
+        <item quantity="many">test rimasti</item>
+        <item quantity="other">test rimasti</item>
+    </plurals>
+    <plurals name="days_left">
+        <item quantity="one">Ancora %d giorno</item>
+        <item quantity="many">Ancora %d giorni</item>
+        <item quantity="other">Ancora %d giorni</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%d giorno fa</item>
+        <item quantity="many">%d giorni fa</item>
+        <item quantity="other">%d giorni fa</item>
+    </plurals>
+
+    <string name="first_use">Primo uso</string>
+    <string name="not_yet">Non ancora</string>
+    <string name="period_end">Fine dei 90 giorni</string>
+    <string name="lot_expiry">Scadenza del lotto</string>
+    <string name="lot_expiry_unset">Non impostata</string>
+    <string name="lot_expiry_pick">Scadenza stampata sulla confezione</string>
+
+    <string name="extend_title">Proroga</string>
+    <string name="extend_body">Sposta più avanti il primo uso, così il glucometro accetta la cassetta fino al %s.</string>
+    <string name="extend_capped">(Il primo uso non può andare oltre oggi.)</string>
+    <plurals name="extend_by">
+        <item quantity="one">Proroga di %d giorno</item>
+        <item quantity="many">Proroga di %d giorni</item>
+        <item quantity="other">Proroga di %d giorni</item>
+    </plurals>
+    <string name="action_fresh">I 90 giorni sono partiti oggi: non c\'è ancora niente da prorogare.</string>
+    <string name="action_used_up">Su questa cassetta non ci sono più test.</string>
+    <string name="action_lot_expired">Il lotto è scaduto il %s: il glucometro la rifiuta qualunque sia la data del primo uso.</string>
+    <string name="action_unreadable">Il glucometro rifiuterebbe i dati su questo chip.</string>
+    <string name="undo_last">Annulla l\'ultima modifica</string>
+    <string name="undo">Annulla</string>
+
+    <string name="done_title">Prorogata</string>
+    <string name="done_body">Ora il glucometro dovrebbe accettarla fino al %s.</string>
+    <string name="done_tip">Rimettila nel glucometro. Se la rifiuta ancora, togli le pile per un momento e reimposta l\'orologio: fino ad allora può ricordarsi di una cassetta già vista.</string>
+
+    <plurals name="extended_title">
+        <item quantity="one">Prorogata di %d giorno</item>
+        <item quantity="many">Prorogata di %d giorni</item>
+        <item quantity="other">Prorogata di %d giorni</item>
+    </plurals>
+    <string name="extended_body">Il glucometro ha usato questa cassetta per la prima volta il %s. Col tempo le strisce possono diventare meno precise: controllala con la soluzione di controllo, o confrontandola con una cassetta nuova sulla stessa goccia di sangue, prima di fidartene.</string>
+
+    <string name="details">Dettagli del chip</string>
+    <string name="detail_uid">ID del chip</string>
+    <string name="detail_lot">Impronta del lotto</string>
+    <string name="detail_used">Test usati</string>
+    <string name="detail_state">Dati del glucometro</string>
+    <string name="detail_crc">Checksum</string>
+    <string name="detail_writable">Blocchi scrivibili</string>
+    <string name="detail_scanned">Letta</string>
+    <string name="show_blocks">Mostra tutti i blocchi</string>
+    <string name="hide_blocks">Nascondi i blocchi</string>
+
+    <string name="note_read_failed">Non è stato possibile leggerla: tienila ferma e riprova.</string>
+    <string name="note_not_cassette">Non sembra una cassetta di test.</string>
+    <string name="note_other_cassette">È un\'altra cassetta: non è stato scritto niente.</string>
+    <string name="note_changed">La cassetta è cambiata da quando è stata letta: non è stato scritto niente. Controllala e riprova.</string>
+    <string name="note_interrupted">Interrotto. Riavvicina la cassetta al telefono per finire.</string>
+
+    <string name="settings_extension">Proroga</string>
+    <string name="settings_extend_days">Ogni proroga aggiunge</string>
+    <plurals name="days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="many">%d giorni</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <string name="settings_scans">Letture</string>
+    <string name="settings_export">Esporta le letture</string>
+    <plurals name="settings_export_desc">
+        <item quantity="one">%d lettura, in un file .zip</item>
+        <item quantity="many">%d letture, in un file .zip</item>
+        <item quantity="other">%d letture, in un file .zip</item>
+    </plurals>
+    <string name="settings_clear">Elimina le letture</string>
+    <string name="settings_clear_desc">Dimentica anche le date del primo uso e l\'annullamento</string>
+    <string name="settings_clear_confirm">Eliminare tutte le letture da questo telefono? Non si potranno più annullare le modifiche già fatte.</string>
+    <string name="settings_general">Generali</string>
+    <string name="settings_language">Lingua</string>
+    <string name="language_system">Lingua del sistema</string>
+    <string name="about_title">Informazioni</string>
+    <string name="settings_about_desc">Come funziona, sicurezza, codice sorgente</string>
+
+    <string name="about_body">Legge le cassette di test Accu-Chek Mobile e proroga i 90 giorni che il glucometro concede dopo il primo uso di una cassetta. La scadenza del lotto non viene mai cambiata.</string>
+    <string name="about_safety_title">Usala con responsabilità</string>
+    <string name="about_safety">Ben chiuse e lontane da calore e umidità, le cassette spesso durano più di 90 giorni, ma non sempre. Dopo averne prorogata una, controllala con la soluzione di controllo, o confrontandola con una cassetta nuova sulla stessa goccia di sangue, e smetti di usarla se le misure si discostano. Non basare le terapie su una cassetta che non hai controllato.</string>
+    <string name="about_how_title">Come funziona</string>
+    <string name="about_how">Il chip della cassetta contiene i dati del lotto, bloccati in fabbrica, e pochi byte che il glucometro scrive quando avvolge il nastro per la prima volta: la data del primo uso, i test usati e un checksum. ProrogaMi sposta più avanti quella data e riscrive il checksum. I test rimasti non cambiano, e ogni lettura resta sul telefono, così una modifica si può annullare.</string>
+    <string name="about_disclaimer">Progetto indipendente: non affiliato, approvato o collegato a Roche. I nomi dei prodotti servono solo a dire con cosa funziona l\'app. Nessuna garanzia: usala a tuo rischio.</string>
+    <string name="about_license">Software libero sotto la GNU GPL, versione 3 o successiva.</string>
+    <string name="about_source">Codice sorgente</string>
+</resources>

@@ -1,84 +1,103 @@
-# Accu-Chek Mobile cassette tag tool
+# ProrogaMi
 
-A small Android app for reading, and carefully writing, the RFID tag on Accu-Chek Mobile test cassettes.
-It exists to find out how the meter tracks the **90-day in-use period** and the test count. It does
-**not** touch the fixed expiry date or the calibration data.
+Reads Accu-Chek Mobile test cassettes over NFC and extends the 90 days the meter allows after a
+cassette's first use (Android, English and Italian).
 
-> Personal research tool. Strips used past their limits can read inaccurately. Before relying on a
-> cassette for treatment decisions, check it with control solution and against a fresh cassette.
+> Independent project: not affiliated with, endorsed by or connected to Roche. Product names are
+> used only to say what the app works with. No warranty: use at your own risk.
 
-## What is known about the tag
+## Features
 
-- NXP ICODE SLI (SL2ICS20), ISO 15693. 28 user blocks of 4 bytes. No passwords: the only protection
-  is a per-block, **permanent** write lock.
-- Blocks 0–21: identical across cassettes of the same lot. Lot data: calibration, expiry, etc.
-  Reportedly locked at the factory.
-- Blocks 22–23: the only writable blocks. The meter keeps its per-cassette state here, in 5 bytes
-  (decoded from three real samples; see below). A new cassette has all zeros.
-- Blocks 24–27: zero, locked.
+Hold a cassette to the phone (the back of the phone on the cassette's label) to see:
 
-### Meter state in blocks 22–23
+- **tests left**, out of 50;
+- **first use**, written by the meter when it first winds the tape, and the **end of the 90 days**
+  the meter allows from it;
+- the **lot expiry**, once entered from the box (remembered for the whole lot).
+
+**Extend** moves the first-use date later, by 30 days or as set in the settings (14, 30, 60 or 90),
+never past today. The test count is kept, the lot's expiry date is never touched, and the last
+change can be undone. If the meter still refuses an extended cassette, take its batteries out for a
+moment and set the clock again: until then the meter can remember a cassette it has seen.
+
+Holding a cassette to the phone opens the app even when it's closed. Every scan stays on the phone
+and can be exported as a `.zip` from the settings.
+
+### Use it responsibly
+
+Kept well closed and away from heat and humidity, cassettes often last longer than 90 days, but not
+always. After extending one, check it with control solution, or against a fresh cassette on the
+same drop of blood, and stop using it if the readings drift.
+
+## Installing
+
+Releases are **pre-releases** for now.
+
+- **F-Droid:** from the [LjL-Droid](https://github.com/LjLies/LjL-Droid) repository, with "unstable
+  updates" on (once the app has been added there).
+- **APK:** from the [releases](https://github.com/LjLies/accuchek/releases), or a debug build from
+  the latest run under Actions.
+
+## The cassette's chip
+
+An NXP ICODE SLI (ISO 15693): 28 blocks of 4 bytes.
+
+| Blocks | Contents | Lock |
+|---|---|---|
+| 0–21 | The lot's data: calibration, lot expiry (encoding not known) | locked at the factory |
+| 22–23 | What the meter writes (below) | writable |
+| 24–27 | Zero | locked |
+
+Blocks 22–23 hold 5 bytes, all zero on a new cassette, written by the meter when it first winds the
+tape:
 
 | Byte | Meaning |
 |---|---|
-| 0–1 | First-use date, little-endian 16-bit: bits 15–9 = year − 2000, bits 8–5 = month − 1, bits 4–0 = day − 1 |
+| 0–1 | First-use date, 16-bit little-endian: bits 15–9 = year − 2000, bits 8–5 = month − 1, bits 4–0 = day − 1 |
 | 2 | Tests used (0–50) |
 | 3–4 | CRC-16/KERMIT (poly 0x1021 reflected, init 0, no final XOR) of bytes 0–2, little-endian |
 
-Byte 3 is the last byte of block 22 and byte 4 the first byte of block 23. The remaining 3 bytes of
-block 23 are zero. A new cassette is all zeros, which also has a valid CRC.
+Byte 3 is the last byte of block 22, byte 4 the first of block 23; the rest of block 23 is zero.
+For example, `5d35010f a5000000` is a first use on 2026-11-30 with 1 test used.
 
-Examples: `5d35010f a5…` = first use 2026-11-30, 1 test used. `ba2e328a 52…` = 2023-06-27, 50 used.
-`192f32e1 ab…` = 2023-09-26, 50 used. The second cassette was started the day after the first one's
-90 days ran out.
+What the meter does with it, from experiments:
 
-What the experiments showed:
+- It reads the test count from the chip on every insertion. A wrong CRC makes it report 0 tests.
+- It accepts the cassette until **first use + 89 days** (90 days counting the first), and shows the
+  earlier of that and the lot expiry. A first use on 2023-06-01 showed "expires 29 Aug 2023".
+- An impossible date (month 13, day 32, …) makes it report the cassette as defective.
+- It can remember a cassette it has seen; a battery reset clears that, but not the stored readings.
+- The date comes from the meter's clock, but setting the clock back doesn't revive an expired
+  cassette.
 
-- The meter writes the date (from its clock) and the count **when it first winds the tape**, not on
-  insertion.
-- The test count is read from the chip on every insertion. A wrong CRC makes the meter report 0 tests.
-- An impossible date (month 13, day 32, …) makes the meter report the cassette as **defective**
-  immediately.
-- The meter shows the nearer of the lot expiry and first use + 90 days. With this lot (expired
-  30 Jan 2024) it always showed the lot date, so the 90-day logic could not be observed directly.
-- The meter can also remember a cassette it has seen. A battery reset clears that memory, but not
-  the stored readings.
-- The fixed lot expiry (30 Jan 2024 for lot 278759) is somewhere in the locked blocks 0–21, in an
-  unknown encoding.
-
-## Safety built into the app
-
-- Only blocks **22–27** can be written. Blocks 0–21 are refused in two separate places in the code.
-- The ISO 15693 lock commands are not in the code at all, so nothing can be locked by accident.
-- The **first scan** of each cassette (by UID) is saved as its *original* and never overwritten.
-  **Restore original** writes blocks 22–27 back to those values.
-- Every scan, including the ones made just before and after each write, is saved with a timestamp.
-- A write is armed for one cassette (UID) and one expected old value. If you tap a different cassette,
-  or the block has changed since you armed it, nothing is written.
-- After each write, the block is read back and compared. If contact is lost, the app disarms itself.
-
-Saved dumps live in the app's private storage, so **uninstalling the app deletes them**. Use
-*Share all saved dumps* regularly to keep a copy elsewhere. The APK is always signed with the same
-key (`keystore/`), so new versions install over old ones without losing data.
-
-## Using it
-
-1. Install the APK. From the latest *Build APK* run under the Actions tab, download the
-   `CassetteTool-apk` artifact, unzip it, and allow installs from unknown sources.
-2. **Read:** open the app and hold the phone flat on the cassette's label. The screen shows the decoded
-   meter state (first-use date, end of the 90-day period, tests used and left, CRC), then each block as **LOCK** or
-   **open**, with `was …` where it differs from the original.
-3. **Set first-use date:** after a read, enter a date (blank = today), tap *Arm set first-use date*,
-   then tap the cassette. The test count is kept and the CRC recalculated.
-4. **Raw write:** enter a block (22–27) and 8 hex digits, tap *Arm raw write*, then tap the cassette.
-5. **Restore:** *Arm restore original*, then tap the cassette. This writes back the very first scan,
-   including the test count from that time.
-
-If contact is lost during a write, the app stays armed: tapping again safely finishes the job, because
-each block must hold either its old value or the target value before anything is written.
+The raw read/write tool these were found with is on the
+[`low-level-tool`](https://github.com/LjLies/accuchek/tree/low-level-tool) branch.
 
 ## Building
 
-- `./build.sh` builds with the plain SDK tools: aapt2, javac, d8, apksigner, and no Gradle. It needs
-  `ANDROID_HOME` with `platforms;android-35` and `build-tools;35.0.0`. Output: `build-manual/CassetteTool.apk`.
-- `gradle assembleDebug` (Gradle 8.14) also works, for Android Studio.
+```bash
+./gradlew assembleDebug
+```
+
+Unit tests, and screenshots of the main screens rendered with Robolectric:
+
+```bash
+./gradlew testDebugUnitTest -Pscreenshots=/tmp/shots
+```
+
+Debug builds are signed with the throwaway key in `app/debug.keystore`, so they update each other.
+
+### Releases
+
+Like LjL's other apps (guide: LjLies/Android-Development). The release key lives outside the
+repository: locally in `~/.gradle/gradle.properties` (`releaseStoreFile`, `releaseStorePassword`),
+on GitHub as the secrets `RELEASE_KEYSTORE` (base64) and `RELEASE_STORE_PASSWORD`.
+
+To publish: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add
+`fastlane/metadata/android/*/changelogs/<versionCode>.txt`, then run the *Build* workflow by hand
+with "Publish a release" ticked (or push the tag `v<versionName>`). A `versionName` with a hyphen
+(`0.1.0-beta1`) is published as a pre-release.
+
+## License
+
+GPL-3.0-or-later.

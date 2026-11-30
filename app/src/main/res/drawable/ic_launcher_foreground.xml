@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- A drop with a circular "renew" arrow around it -->
+    <path android:fillColor="@color/launcher_foreground"
+        android:pathData="M54,36c0,0 -11,12.5 -11,20.5a11,11 0,0 0,22 0c0,-8 -11,-20.5 -11,-20.5z" />
+    <path android:strokeColor="@color/launcher_foreground" android:strokeWidth="3.4"
+        android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M36.5,64a21,21 0,0 0,35 0M71.5,44a21,21 0,0 0,-35 0" />
+    <path android:fillColor="@color/launcher_foreground"
+        android:pathData="M74.5,38.5l-1.2,8.6l-7.6,-4.2z" />
+    <path android:fillColor="@color/launcher_foreground"
+        android:pathData="M33.5,69.5l1.2,-8.6l7.6,4.2z" />
+</vector>

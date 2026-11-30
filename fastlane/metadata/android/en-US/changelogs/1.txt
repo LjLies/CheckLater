@@ -1,0 +1,1 @@
+First release: reads a cassette on tap (tests left, first use, end of the 90 days, lot expiry) and extends it, with undo. English and Italian.

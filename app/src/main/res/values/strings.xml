@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">ProrogaMi</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear">Clear</string>
+    <string name="set">Set</string>
+    <string name="change">Change</string>
+    <string name="invalid">Invalid</string>
+
+    <string name="nfc_missing">This phone has no NFC, so it can\'t read cassettes.</string>
+    <string name="nfc_off">NFC is off. Turn it on to read cassettes.</string>
+    <string name="nfc_open_settings">NFC settings</string>
+
+    <string name="scan_title">Hold a cassette to the phone</string>
+    <string name="scan_body">Put the back of the phone on the cassette\'s label, where its chip is, and keep still for a moment.</string>
+    <string name="scan_again">Hold another cassette to the phone to read it</string>
+
+    <string name="hold_title">Hold the cassette to the phone</string>
+    <string name="hold_extend">First use goes from %1$s to %2$s.</string>
+    <string name="hold_undo">First use goes back from %1$s to %2$s.</string>
+    <string name="hold_still">Keep still until it\'s done. If it\'s interrupted, just hold it again.</string>
+
+    <string name="status_new">New</string>
+    <string name="status_in_use">In use</string>
+    <string name="status_period_over">90 days over</string>
+    <string name="status_used_up">Used up</string>
+    <string name="status_lot_expired">Lot expired</string>
+    <string name="status_unreadable">Not readable by the meter</string>
+    <string name="usable_until">Usable until %s</string>
+    <string name="ended_on">Ended on %s</string>
+    <string name="new_body">The meter starts the 90 days when it first uses it.</string>
+    <plurals name="tests_left_short">
+        <item quantity="one">test left</item>
+        <item quantity="other">tests left</item>
+    </plurals>
+    <plurals name="days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+
+    <string name="first_use">First use</string>
+    <string name="not_yet">Not yet</string>
+    <string name="period_end">End of the 90 days</string>
+    <string name="lot_expiry">Lot expiry</string>
+    <string name="lot_expiry_unset">Not set</string>
+    <string name="lot_expiry_pick">Expiry date printed on the box</string>
+
+    <string name="extend_title">Extend</string>
+    <string name="extend_body">Moves the first use later, so the meter accepts the cassette until %s.</string>
+    <string name="extend_capped">(First use can\'t go past today.)</string>
+    <plurals name="extend_by">
+        <item quantity="one">Extend by %d day</item>
+        <item quantity="other">Extend by %d days</item>
+    </plurals>
+    <string name="action_fresh">The 90 days started today: there\'s nothing to extend yet.</string>
+    <string name="action_used_up">No tests left on this cassette.</string>
+    <string name="action_lot_expired">The lot expired on %s: the meter refuses it whatever the first-use date.</string>
+    <string name="action_unreadable">The meter would reject what\'s on this chip.</string>
+    <string name="undo_last">Undo the last change</string>
+    <string name="undo">Undo</string>
+
+    <string name="done_title">Extended</string>
+    <string name="done_body">The meter should now accept it until %s.</string>
+    <string name="done_tip">Put it back in the meter. If the meter still refuses it, take its batteries out for a moment and set the clock again: until then it can remember a cassette it has seen.</string>
+
+    <plurals name="extended_title">
+        <item quantity="one">Extended by %d day</item>
+        <item quantity="other">Extended by %d days</item>
+    </plurals>
+    <string name="extended_body">The meter first used this cassette on %s. Strips can become less accurate with time: check it with control solution, or against a fresh cassette on the same drop of blood, before relying on it.</string>
+
+    <string name="details">Chip details</string>
+    <string name="detail_uid">Chip ID</string>
+    <string name="detail_lot">Lot fingerprint</string>
+    <string name="detail_used">Tests used</string>
+    <string name="detail_state">Meter data</string>
+    <string name="detail_crc">Checksum</string>
+    <string name="detail_writable">Writable blocks</string>
+    <string name="detail_scanned">Read</string>
+    <string name="show_blocks">Show all blocks</string>
+    <string name="hide_blocks">Hide blocks</string>
+
+    <string name="note_read_failed">Couldn\'t read it: hold it still and try again.</string>
+    <string name="note_not_cassette">That doesn\'t look like a test cassette.</string>
+    <string name="note_other_cassette">That\'s a different cassette: nothing was written.</string>
+    <string name="note_changed">The cassette changed since it was read: nothing was written. Check it and try again.</string>
+    <string name="note_interrupted">Interrupted. Hold the cassette to the phone again to finish.</string>
+
+    <string name="settings_extension">Extension</string>
+    <string name="settings_extend_days">Each extension adds</string>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="settings_scans">Scans</string>
+    <string name="settings_export">Export scans</string>
+    <plurals name="settings_export_desc">
+        <item quantity="one">%d scan, as a .zip file</item>
+        <item quantity="other">%d scans, as a .zip file</item>
+    </plurals>
+    <string name="settings_clear">Delete scans</string>
+    <string name="settings_clear_desc">Also forgets first-use dates and undo</string>
+    <string name="settings_clear_confirm">Delete all scans from this phone? Undo won\'t be possible for cassettes changed earlier.</string>
+    <string name="settings_general">General</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System language</string>
+    <string name="about_title">About</string>
+    <string name="settings_about_desc">How it works, safety, source code</string>
+
+    <string name="about_body">Reads Accu-Chek Mobile test cassettes and extends the 90 days the meter allows after a cassette\'s first use. The expiry date of the lot is never changed.</string>
+    <string name="about_safety_title">Use it responsibly</string>
+    <string name="about_safety">Kept well closed and away from heat and humidity, cassettes often last longer than 90 days, but not always. After extending one, check it with control solution, or against a fresh cassette on the same drop of blood, and stop using it if the readings drift. Don\'t base treatment on a cassette you haven\'t checked.</string>
+    <string name="about_how_title">How it works</string>
+    <string name="about_how">The cassette\'s chip holds the lot\'s data, locked at the factory, and a few bytes the meter writes when it first winds the tape: the first-use date, the tests used and a checksum. ProrogaMi moves that date later and rewrites the checksum. The tests left are kept, and every scan stays on the phone, so a change can be undone.</string>
+    <string name="about_disclaimer">Independent project: not affiliated with, endorsed by or connected to Roche. Product names are used only to say what the app works with. No warranty: use at your own risk.</string>
+    <string name="about_license">Free software under the GNU GPL, version 3 or later.</string>
+    <string name="about_source">Source code</string>
+</resources>

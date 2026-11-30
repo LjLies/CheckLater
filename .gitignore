@@ -2,4 +2,5 @@
 build/
 app/build/
 local.properties
-build-manual/
+.idea/
+*.iml

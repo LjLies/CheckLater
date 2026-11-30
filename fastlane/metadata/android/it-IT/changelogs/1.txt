@@ -1,0 +1,1 @@
+Prima versione: legge una cassetta al tocco (test rimasti, primo uso, fine dei 90 giorni, scadenza del lotto) e la proroga, con annullamento. Italiano e inglese.
