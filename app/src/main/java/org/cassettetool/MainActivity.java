@@ -152,7 +152,7 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
         root.addView(button("Arm restore original (then tap cassette)", 2));
         root.addView(button("Cancel / back to read mode", 3));
         root.addView(button("Copy last dump", 4));
-        root.addView(button("Share all saved dumps", 5));
+        root.addView(button("Share all saved dumps (.zip file)", 5));
 
         dumpView = new TextView(this);
         dumpView.setTypeface(Typeface.MONOSPACE);
@@ -497,14 +497,48 @@ public class MainActivity extends Activity implements NfcAdapter.ReaderCallback 
             File[] fs = dir().listFiles();
             if (fs == null || fs.length == 0) { status("No saved dumps yet.", true); return; }
             Arrays.sort(fs);
-            StringBuilder sb = new StringBuilder();
-            for (File f : fs) sb.append("// ").append(f.getName()).append('\n')
-                    .append(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8)).append("\n\n");
+            // Build a summary sorted by scan time.
+            java.util.ArrayList<String> lines = new java.util.ArrayList<String>();
+            for (File f : fs) {
+                if (f.getName().endsWith("_original.json")) continue;
+                try {
+                    Dump d = Dump.fromJson(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+                    String st = d.blocks.length >= 24
+                            ? CassetteState.decode(d.blocks[22], d.blocks[23]).describe().replace("Meter state: ", "").replace("\n  ", ", ")
+                            : "?";
+                    lines.add(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date(d.time)) + "  " + hex(d.uid)
+                            + "  " + (d.blocks.length >= 24 ? hex(d.blocks[22]) + " " + hex(d.blocks[23]) : "") + "  " + st);
+                } catch (Exception e) { lines.add(f.getName() + "  (unreadable: " + e.getMessage() + ")"); }
+            }
+            java.util.Collections.sort(lines);
+            StringBuilder summary = new StringBuilder("scan time            uid               block22  block23   decoded\n");
+            for (String l : lines) summary.append(l).append('\n');
+
+            File out = new File(ExportProvider.exportDir(this),
+                    "cassette-dumps-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date()) + ".zip");
+            File[] old = ExportProvider.exportDir(this).listFiles();
+            if (old != null) for (File o : old) if (!o.equals(out)) o.delete();
+            java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(new FileOutputStream(out));
+            try {
+                zos.putNextEntry(new java.util.zip.ZipEntry("summary.txt"));
+                zos.write(summary.toString().getBytes(StandardCharsets.UTF_8));
+                zos.closeEntry();
+                for (File f : fs) {
+                    zos.putNextEntry(new java.util.zip.ZipEntry("dumps/" + f.getName()));
+                    zos.write(Files.readAllBytes(f.toPath()));
+                    zos.closeEntry();
+                }
+            } finally { zos.close(); }
+
+            android.net.Uri uri = ExportProvider.uriFor(out);
             Intent i = new Intent(Intent.ACTION_SEND);
-            i.setType("text/plain");
-            i.putExtra(Intent.EXTRA_SUBJECT, "Cassette dumps");
-            i.putExtra(Intent.EXTRA_TEXT, sb.toString());
-            startActivity(Intent.createChooser(i, "Share dumps"));
+            i.setType("application/zip");
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            i.putExtra(Intent.EXTRA_SUBJECT, out.getName());
+            i.setClipData(ClipData.newRawUri(out.getName(), uri));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(i, "Share " + out.getName()));
+            info("Exported " + fs.length + " files to " + out.getName());
         } catch (Exception e) { status(e.toString(), true); }
     }
 
