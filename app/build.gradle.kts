@@ -19,18 +19,18 @@ val releaseStoreFile = signingSetting("releaseStoreFile", "RELEASE_STORE_FILE")
     ?.let { if (it.startsWith("~/")) System.getProperty("user.home") + it.substring(1) else it }
 
 android {
-    namespace = "io.github.ljlies.prorogami"
+    namespace = "io.github.ljlies.checklater"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "io.github.ljlies.prorogami"
+        applicationId = "io.github.ljlies.checklater"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.0-beta2"
-        buildConfigField("String", "SOURCE_URL", "\"https://github.com/LjLies/accuchek\"")
+        versionCode = 3
+        versionName = "0.1.0-beta3"
+        buildConfigField("String", "SOURCE_URL", "\"https://github.com/LjLies/CheckLater\"")
     }
 
     androidResources {

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.cassette
+package io.github.ljlies.checklater.cassette
 
 import android.content.Context
 import org.json.JSONObject
@@ -97,7 +97,7 @@ class ScanStore(private val dir: File, private val prefsFile: File) {
     fun export(outDir: File): File {
         outDir.mkdirs()
         outDir.listFiles()?.forEach { it.delete() }
-        val out = File(outDir, "prorogami-scans-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".zip")
+        val out = File(outDir, "checklater-scans-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".zip")
         ZipOutputStream(out.outputStream()).use { zip ->
             dir.listFiles()?.sortedBy { it.name }?.forEach { f ->
                 zip.putNextEntry(ZipEntry("scans/" + f.name))

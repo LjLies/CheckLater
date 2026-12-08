@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.ui
+package io.github.ljlies.checklater.ui
 
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
@@ -74,18 +74,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.ljlies.prorogami.R
-import io.github.ljlies.prorogami.Settings
-import io.github.ljlies.prorogami.cassette.CassetteDump
-import io.github.ljlies.prorogami.cassette.CassetteUiState
-import io.github.ljlies.prorogami.cassette.CassetteViewModel
-import io.github.ljlies.prorogami.cassette.MeterState
-import io.github.ljlies.prorogami.cassette.Note
-import io.github.ljlies.prorogami.cassette.Pending
-import io.github.ljlies.prorogami.cassette.Status
-import io.github.ljlies.prorogami.cassette.extendedFirstUse
-import io.github.ljlies.prorogami.cassette.hex
-import io.github.ljlies.prorogami.cassette.status
+import io.github.ljlies.checklater.R
+import io.github.ljlies.checklater.Settings
+import io.github.ljlies.checklater.cassette.CassetteDump
+import io.github.ljlies.checklater.cassette.CassetteUiState
+import io.github.ljlies.checklater.cassette.CassetteViewModel
+import io.github.ljlies.checklater.cassette.MeterState
+import io.github.ljlies.checklater.cassette.Note
+import io.github.ljlies.checklater.cassette.Pending
+import io.github.ljlies.checklater.cassette.Status
+import io.github.ljlies.checklater.cassette.extendedFirstUse
+import io.github.ljlies.checklater.cassette.hex
+import io.github.ljlies.checklater.cassette.status
 import java.text.DateFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter

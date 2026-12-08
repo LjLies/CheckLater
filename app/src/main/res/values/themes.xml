@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Window only: everything on screen is Compose (ui/Theme.kt) -->
-    <style name="Theme.ProrogaMi" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <style name="Theme.CheckLater" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

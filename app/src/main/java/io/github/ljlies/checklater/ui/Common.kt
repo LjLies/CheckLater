@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.ui
+package io.github.ljlies.checklater.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.ljlies.prorogami.R
+import io.github.ljlies.checklater.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

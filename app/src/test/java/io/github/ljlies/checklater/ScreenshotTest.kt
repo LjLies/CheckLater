@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami
+package io.github.ljlies.checklater
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
@@ -11,14 +11,14 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import io.github.ljlies.prorogami.cassette.BlockWrite
-import io.github.ljlies.prorogami.cassette.CassetteDump
-import io.github.ljlies.prorogami.cassette.CassetteUiState
-import io.github.ljlies.prorogami.cassette.Pending
-import io.github.ljlies.prorogami.cassette.unhex
-import io.github.ljlies.prorogami.ui.AboutScreen
-import io.github.ljlies.prorogami.ui.CassetteScaffold
-import io.github.ljlies.prorogami.ui.ProrogaMiTheme
+import io.github.ljlies.checklater.cassette.BlockWrite
+import io.github.ljlies.checklater.cassette.CassetteDump
+import io.github.ljlies.checklater.cassette.CassetteUiState
+import io.github.ljlies.checklater.cassette.Pending
+import io.github.ljlies.checklater.cassette.unhex
+import io.github.ljlies.checklater.ui.AboutScreen
+import io.github.ljlies.checklater.ui.CassetteScaffold
+import io.github.ljlies.checklater.ui.CheckLaterTheme
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -55,7 +55,7 @@ class ScreenshotTest {
         val dir = System.getProperty("screenshots")
         assumeTrue(dir != null)
         compose.mainClock.autoAdvance = false
-        compose.setContent { ProrogaMiTheme(dark = dark) { content() } }
+        compose.setContent { CheckLaterTheme(dark = dark) { content() } }
         compose.mainClock.advanceTimeBy(500)
         compose.waitForIdle()
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()

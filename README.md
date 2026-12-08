@@ -1,10 +1,11 @@
-# ProrogaMi
+# CheckLater
 
 Reads Accu-Chek Mobile test cassettes over NFC and extends the 90 days the meter allows after a
 cassette's first use (Android, English and Italian).
 
-> Independent project: not affiliated with, endorsed by or connected to Roche. Product names are
-> used only to say what the app works with. No warranty: use at your own risk.
+> Independent project: not affiliated with, endorsed by or connected to Roche. Accu-Chek is a
+> trademark of Roche; product names are used only to say what the app works with. No warranty: use
+> at your own risk.
 
 ## Features
 
@@ -35,7 +36,7 @@ Releases are **pre-releases** for now.
 
 - **F-Droid:** from the [LjL-Droid](https://github.com/LjLies/LjL-Droid) repository, with "unstable
   updates" on (once the app has been added there).
-- **APK:** from the [releases](https://github.com/LjLies/accuchek/releases), or a debug build from
+- **APK:** from the [releases](https://github.com/LjLies/CheckLater/releases), or a debug build from
   the latest run under Actions.
 
 ## The cassette's chip
@@ -52,8 +53,10 @@ The **lot expiry** is the last byte of block 8: a count of months from 2020-05, 
 2024-01 and `0x58` (88) is 2027-09, as on the boxes of the two lots it was checked on. It's the only
 whole-byte field that differs between them by the 44 months between the two dates, and no field
 of any width holds the days between them. The app takes the lot as usable to the end of that
-month. The lot number printed on the cassette and the box (e.g. `278803`, GS1 `(10) 27880348`) is
-not stored in any obvious form (binary or BCD, either byte or bit order).
+month. The lot number printed on the cassette and the box (`278759` and `278803` for those two
+lots; GS1 `(10) 27880348` for the second) is not stored in any obvious form (binary or BCD, either
+byte or bit order). The two lot numbers also differ by 44, so with only these two lots the byte
+could as well be counting lots; it's read as the expiry because the meter needs that.
 
 Blocks 22–23 hold 5 bytes, all zero on a new cassette, written by the meter when it first winds the
 tape:
@@ -78,7 +81,7 @@ What the meter does with it, from experiments:
   cassette.
 
 The raw read/write tool these were found with is on the
-[`low-level-tool`](https://github.com/LjLies/accuchek/tree/low-level-tool) branch.
+[`low-level-tool`](https://github.com/LjLies/CheckLater/tree/low-level-tool) branch.
 
 ## Building
 
@@ -107,4 +110,6 @@ with "Publish a release" ticked (or push the tag `v<versionName>`). A `versionNa
 
 ## License
 
-GPL-3.0-or-later.
+GPL-3.0-or-later (`LICENSE`), except the Gradle wrapper, Apache-2.0 as Gradle ships it. Every
+file's license is recorded per the [REUSE](https://reuse.software) specification
+(`REUSE.toml`, `LICENSES/`): `reuse lint` checks it.

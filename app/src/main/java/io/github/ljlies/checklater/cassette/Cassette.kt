@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.cassette
+package io.github.ljlies.checklater.cassette
 
 import org.json.JSONArray
 import org.json.JSONObject

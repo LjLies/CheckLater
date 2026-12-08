@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami
+package io.github.ljlies.checklater
 
-import io.github.ljlies.prorogami.cassette.CassetteDump
-import io.github.ljlies.prorogami.cassette.unhex
+import io.github.ljlies.checklater.cassette.CassetteDump
+import io.github.ljlies.checklater.cassette.unhex
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

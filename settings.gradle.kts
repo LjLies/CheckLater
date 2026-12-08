@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ProrogaMi"
+rootProject.name = "CheckLater"
 include(":app")

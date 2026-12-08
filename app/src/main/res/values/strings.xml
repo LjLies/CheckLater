@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">ProrogaMi</string>
+    <string name="app_name" translatable="false">CheckLater</string>
     <string name="settings">Settings</string>
     <string name="back">Back</string>
     <string name="ok">OK</string>
@@ -113,8 +113,8 @@
     <string name="about_safety_title">Use it responsibly</string>
     <string name="about_safety">Kept well closed and away from heat and humidity, cassettes often last longer than 90 days, but not always. After extending one, check it with control solution, or against a fresh cassette on the same drop of blood, and stop using it if the readings drift. Don\'t base treatment on a cassette you haven\'t checked.</string>
     <string name="about_how_title">How it works</string>
-    <string name="about_how">The cassette\'s chip holds the lot\'s data, locked at the factory, and a few bytes the meter writes when it first winds the tape: the first-use date, the tests used and a checksum. ProrogaMi moves that date later and rewrites the checksum. The tests left are kept, and every scan stays on the phone, so a change can be undone.</string>
-    <string name="about_disclaimer">Independent project: not affiliated with, endorsed by or connected to Roche. Product names are used only to say what the app works with. No warranty: use at your own risk.</string>
+    <string name="about_how">The cassette\'s chip holds the lot\'s data, locked at the factory, and a few bytes the meter writes when it first winds the tape: the first-use date, the tests used and a checksum. CheckLater moves that date later and rewrites the checksum. The tests left are kept, and every scan stays on the phone, so a change can be undone.</string>
+    <string name="about_disclaimer">Independent project: not affiliated with, endorsed by or connected to Roche. Accu-Chek is a trademark of Roche; product names are used only to say what the app works with. No warranty: use at your own risk.</string>
     <string name="about_license">Free software under the GNU GPL, version 3 or later.</string>
     <string name="about_source">Source code</string>
 </resources>
