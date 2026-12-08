@@ -1,17 +1,19 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.cassette
+package io.github.ljlies.checklater.cassette
 
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.MessageDigest
 import java.time.LocalDate
+import java.time.YearMonth
 
 /**
  * One read of a cassette's tag: an NXP ICODE SLI (ISO 15693) with 28 blocks of 4 bytes.
  *
- * Blocks 0-21 hold the lot's data (calibration, lot expiry) and are locked at the factory.
+ * Blocks 0-21 hold the lot's data (calibration, lot expiry) and are locked at the factory: the
+ * lot expiry is the last byte of block 8, a count of months (see [lotExpiryMonth]).
  * Blocks 22-23 are the only writable ones: the meter keeps its [MeterState] there.
  */
 class CassetteDump(
@@ -44,6 +46,17 @@ class CassetteDump(
 
     val state: MeterState get() = MeterState.decode(blocks[STATE_BLOCK], blocks[STATE_BLOCK + 1])
 
+    /**
+     * The month the lot expires, as printed on the box: the last byte of block 8 counts months
+     * from 2020-05 (0x2c is 2024-01, 0x58 is 2027-09, on two lots whose boxes say so).
+     */
+    val lotExpiryMonth: YearMonth?
+        get() = if (blocks.size > EXPIRY_BLOCK && blocks[EXPIRY_BLOCK].size == 4)
+            EXPIRY_EPOCH.plusMonths((blocks[EXPIRY_BLOCK][3].toInt() and 0xff).toLong()) else null
+
+    /** The last day of [lotExpiryMonth], for a cassette (null for anything else). */
+    val lotExpiry: LocalDate? get() = lotExpiryMonth?.takeIf { isCassette }?.atEndOfMonth()
+
     /** Identifies the lot: a short hash of the locked lot data (blocks 0-21). */
     val lotKey: String
         get() {
@@ -70,6 +83,8 @@ class CassetteDump(
     companion object {
         const val BLOCKS = 28
         const val STATE_BLOCK = 22
+        const val EXPIRY_BLOCK = 8
+        val EXPIRY_EPOCH: YearMonth = YearMonth.of(2020, 5)
 
         fun fromJson(o: JSONObject): CassetteDump {
             val pages = o.getJSONArray("pages")

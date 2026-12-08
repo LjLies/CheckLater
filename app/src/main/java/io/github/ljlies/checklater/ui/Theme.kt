@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.ui
+package io.github.ljlies.checklater.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,6 +56,6 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun ProrogaMiTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun CheckLaterTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = if (dark) Dark else Light, shapes = AppShapes, content = content)
 }

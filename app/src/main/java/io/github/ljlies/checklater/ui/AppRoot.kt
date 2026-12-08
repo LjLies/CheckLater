@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.ui
+package io.github.ljlies.checklater.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -17,7 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import io.github.ljlies.prorogami.cassette.CassetteViewModel
+import io.github.ljlies.checklater.cassette.CassetteViewModel
 
 enum class Screen { MAIN, SETTINGS, ABOUT }
 
@@ -37,7 +37,7 @@ fun AppRoot(vm: CassetteViewModel, nfcEnabled: Boolean?) {
             Screen.MAIN -> CassetteScreen(vm, nfcEnabled, onSettings = { screen = Screen.SETTINGS }, insets = WindowInsets.safeDrawing)
             Screen.SETTINGS -> SettingsScreen(
                 vm,
-                onBack = { screen = Screen.MAIN; vm.refresh() },
+                onBack = { screen = Screen.MAIN },
                 onAbout = { screen = Screen.ABOUT },
             )
             Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS })

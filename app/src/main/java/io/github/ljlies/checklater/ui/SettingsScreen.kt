@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.ui
+package io.github.ljlies.checklater.ui
 
 import android.content.ClipData
 import android.content.Intent
@@ -37,9 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.core.os.LocaleListCompat
-import io.github.ljlies.prorogami.R
-import io.github.ljlies.prorogami.Settings
-import io.github.ljlies.prorogami.cassette.CassetteViewModel
+import io.github.ljlies.checklater.R
+import io.github.ljlies.checklater.Settings
+import io.github.ljlies.checklater.cassette.CassetteViewModel
 import java.io.File
 
 @Composable

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami
+package io.github.ljlies.checklater
 
 import android.content.Intent
 import android.nfc.NfcAdapter
@@ -11,10 +11,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.mutableStateOf
-import io.github.ljlies.prorogami.cassette.CassetteDump
-import io.github.ljlies.prorogami.cassette.CassetteViewModel
-import io.github.ljlies.prorogami.ui.AppRoot
-import io.github.ljlies.prorogami.ui.ProrogaMiTheme
+import io.github.ljlies.checklater.cassette.CassetteDump
+import io.github.ljlies.checklater.cassette.CassetteViewModel
+import io.github.ljlies.checklater.ui.AppRoot
+import io.github.ljlies.checklater.ui.CheckLaterTheme
 import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
@@ -27,7 +27,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            ProrogaMiTheme {
+            CheckLaterTheme {
                 AppRoot(cassettes, nfcState.value)
             }
         }
@@ -63,7 +63,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val ACTION_SHOW_SCAN = "io.github.ljlies.prorogami.SHOW_SCAN"
+        const val ACTION_SHOW_SCAN = "io.github.ljlies.checklater.SHOW_SCAN"
         const val EXTRA_SCAN = "scan"
     }
 }

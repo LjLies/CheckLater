@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami.ui
+package io.github.ljlies.checklater.ui
 
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -20,8 +20,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import io.github.ljlies.prorogami.BuildConfig
-import io.github.ljlies.prorogami.R
+import io.github.ljlies.checklater.BuildConfig
+import io.github.ljlies.checklater.R
 
 @Composable
 fun AboutScreen(onBack: () -> Unit) {

@@ -1,0 +1,1 @@
+Now called CheckLater, with a new package name: uninstall earlier builds before installing it. The lot expiry is read from the cassette's chip, no need to enter it from the box anymore.

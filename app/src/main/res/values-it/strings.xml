@@ -4,9 +4,6 @@
     <string name="back">Indietro</string>
     <string name="ok">OK</string>
     <string name="cancel">Annulla</string>
-    <string name="clear">Cancella</string>
-    <string name="set">Imposta</string>
-    <string name="change">Cambia</string>
     <string name="invalid">Non valido</string>
 
     <string name="nfc_missing">Questo telefono non ha l\'NFC, quindi non può leggere le cassette.</string>
@@ -51,8 +48,6 @@
     <string name="not_yet">Non ancora</string>
     <string name="period_end">Fine dei 90 giorni</string>
     <string name="lot_expiry">Scadenza del lotto</string>
-    <string name="lot_expiry_unset">Non impostata</string>
-    <string name="lot_expiry_pick">Scadenza stampata sulla confezione</string>
 
     <string name="extend_title">Proroga</string>
     <string name="extend_body">Sposta più avanti il primo uso, così il glucometro accetta la cassetta fino al %s.</string>
@@ -124,8 +119,8 @@
     <string name="about_safety_title">Usala con responsabilità</string>
     <string name="about_safety">Ben chiuse e lontane da calore e umidità, le cassette spesso durano più di 90 giorni, ma non sempre. Dopo averne prorogata una, controllala con la soluzione di controllo, o confrontandola con una cassetta nuova sulla stessa goccia di sangue, e smetti di usarla se le misure si discostano. Non basare le terapie su una cassetta che non hai controllato.</string>
     <string name="about_how_title">Come funziona</string>
-    <string name="about_how">Il chip della cassetta contiene i dati del lotto, bloccati in fabbrica, e pochi byte che il glucometro scrive quando avvolge il nastro per la prima volta: la data del primo uso, i test usati e un checksum. ProrogaMi sposta più avanti quella data e riscrive il checksum. I test rimasti non cambiano, e ogni lettura resta sul telefono, così una modifica si può annullare.</string>
-    <string name="about_disclaimer">Progetto indipendente: non affiliato, approvato o collegato a Roche. I nomi dei prodotti servono solo a dire con cosa funziona l\'app. Nessuna garanzia: usala a tuo rischio.</string>
+    <string name="about_how">Il chip della cassetta contiene i dati del lotto, bloccati in fabbrica, e pochi byte che il glucometro scrive quando avvolge il nastro per la prima volta: la data del primo uso, i test usati e un checksum. CheckLater sposta più avanti quella data e riscrive il checksum. I test rimasti non cambiano, e ogni lettura resta sul telefono, così una modifica si può annullare.</string>
+    <string name="about_disclaimer">Progetto indipendente: non affiliato, approvato o collegato a Roche. Accu-Chek è un marchio di Roche; i nomi dei prodotti servono solo a dire con cosa funziona l\'app. Nessuna garanzia: usala a tuo rischio.</string>
     <string name="about_license">Software libero sotto la GNU GPL, versione 3 o successiva.</string>
     <string name="about_source">Codice sorgente</string>
 </resources>

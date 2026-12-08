@@ -1,4 +1,4 @@
-# Builds ProrogaMi the way F-Droid's build server does, so F-Droid can reproduce the release APK
+# Builds CheckLater the way F-Droid's build server does, so F-Droid can reproduce the release APK
 # and publish it with this signature: Google's SDK platform and build-tools installed by F-Droid's
 # sdkmanager (from Google's servers, as on F-Droid's build server), and JDK 21. The runner's
 # preinstalled SDK is deleted first, so its package revisions can't leak in.
@@ -101,11 +101,11 @@ jobs:
       - name: Name the APKs after the version
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          cp app/build/outputs/apk/debug/app-debug.apk "ProrogaMi-$version-debug.apk"
-          echo "APK=ProrogaMi-$version-debug.apk" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/debug/app-debug.apk "CheckLater-$version-debug.apk"
+          echo "APK=CheckLater-$version-debug.apk" >> "$GITHUB_ENV"
           if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            cp app/build/outputs/apk/release/app-release.apk "ProrogaMi-$version.apk"
-            echo "RELEASE_APK=ProrogaMi-$version.apk" >> "$GITHUB_ENV"
+            cp app/build/outputs/apk/release/app-release.apk "CheckLater-$version.apk"
+            echo "RELEASE_APK=CheckLater-$version.apk" >> "$GITHUB_ENV"
           fi
       - name: Show the release signing certificate
         if: env.RELEASE_APK != ''
@@ -130,7 +130,7 @@ jobs:
           (github.event_name == 'workflow_dispatch' && inputs.publish)
         env:
           GH_TOKEN: ${{ github.token }}
-          APP_NAME: ProrogaMi
+          APP_NAME: CheckLater
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)

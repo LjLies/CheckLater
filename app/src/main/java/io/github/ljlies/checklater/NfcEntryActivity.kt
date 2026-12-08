@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 LjL
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package io.github.ljlies.prorogami
+package io.github.ljlies.checklater
 
 import android.app.Activity
 import android.content.ComponentName
@@ -10,7 +10,7 @@ import android.nfc.NfcAdapter
 import android.nfc.Tag
 import android.os.Build
 import android.os.Bundle
-import io.github.ljlies.prorogami.cassette.CassetteIo
+import io.github.ljlies.checklater.cassette.CassetteIo
 import kotlin.concurrent.thread
 
 /**
