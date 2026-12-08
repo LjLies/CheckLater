@@ -5,9 +5,6 @@
     <string name="back">Back</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
-    <string name="clear">Clear</string>
-    <string name="set">Set</string>
-    <string name="change">Change</string>
     <string name="invalid">Invalid</string>
 
     <string name="nfc_missing">This phone has no NFC, so it can\'t read cassettes.</string>
@@ -49,8 +46,6 @@
     <string name="not_yet">Not yet</string>
     <string name="period_end">End of the 90 days</string>
     <string name="lot_expiry">Lot expiry</string>
-    <string name="lot_expiry_unset">Not set</string>
-    <string name="lot_expiry_pick">Expiry date printed on the box</string>
 
     <string name="extend_title">Extend</string>
     <string name="extend_body">Moves the first use later, so the meter accepts the cassette until %s.</string>

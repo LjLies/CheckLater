@@ -42,7 +42,6 @@ data class CassetteUiState(
     val done: Pending? = null,
     val canUndo: Boolean = false,
     val meterFirstUse: LocalDate? = null,
-    val lotExpiry: LocalDate? = null,
     /** A message shown once. */
     val note: Note? = null,
     /** Bumped on each successful scan. */
@@ -129,7 +128,6 @@ class CassetteViewModel(app: Application) : AndroidViewModel(app) {
             it.copy(
                 dump = dump, reading = false,
                 meterFirstUse = meterFirst, canUndo = canUndo,
-                lotExpiry = settings.lotExpiry(dump.lotKey),
                 done = if (keepDone || sameCassette) it.done else null,
                 scanCount = it.scanCount + if (fresh) 1 else 0,
             )
@@ -174,18 +172,6 @@ class CassetteViewModel(app: Application) : AndroidViewModel(app) {
     fun cancel() = _state.update { it.copy(pending = null, reading = false) }
 
     fun clearNote() = _state.update { it.copy(note = null) }
-
-    fun setLotExpiry(date: LocalDate?) {
-        val d = _state.value.dump ?: return
-        settings.setLotExpiry(d.lotKey, date)
-        _state.update { it.copy(lotExpiry = date) }
-    }
-
-    /** Re-reads settings (after the settings screen). */
-    fun refresh() {
-        val d = _state.value.dump ?: return
-        _state.update { it.copy(lotExpiry = settings.lotExpiry(d.lotKey)) }
-    }
 
     fun exportScans(outDir: java.io.File): java.io.File = store.export(outDir)
 

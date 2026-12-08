@@ -2,7 +2,7 @@
 <ul>
 <li><b>quanti test restano</b>;</li>
 <li><b>quando il glucometro l'ha usata per la prima volta</b>, e fino a quando la accetta: il glucometro concede 90 giorni dal primo uso;</li>
-<li>la <b>scadenza del lotto</b>, dopo averla inserita dalla confezione (viene ricordata per tutto il lotto).</li>
+<li>la <b>scadenza del lotto</b>, letta dal chip della cassetta.</li>
 </ul>
 <p>Con un tocco, <b>proroga</b> una cassetta: ProrogaMi sposta più avanti la data del primo uso (di 30 giorni, o quanto impostato), così il glucometro continua ad accettarla. I test rimasti non cambiano, la scadenza del lotto non viene mai toccata, e l'ultima modifica si può annullare.</p>
 <p><b>Usala con responsabilità.</b> Ben chiuse e lontane da calore e umidità, le cassette spesso durano più di 90 giorni, ma non sempre. Dopo averne prorogata una, controllala con la soluzione di controllo, o confrontandola con una cassetta nuova sulla stessa goccia di sangue, e smetti di usarla se le misure si discostano.</p>

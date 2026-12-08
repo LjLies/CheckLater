@@ -13,7 +13,7 @@ Hold a cassette to the phone (the back of the phone on the cassette's label) to 
 - **tests left**, out of 50;
 - **first use**, written by the meter when it first winds the tape, and the **end of the 90 days**
   the meter allows from it;
-- the **lot expiry**, once entered from the box (remembered for the whole lot).
+- the **lot expiry**, read from the chip.
 
 **Extend** moves the first-use date later, by 30 days or as set in the settings (14, 30, 60 or 90),
 never past today. The test count is kept, and the last change can be undone.
@@ -44,9 +44,16 @@ An NXP ICODE SLI (ISO 15693): 28 blocks of 4 bytes.
 
 | Blocks | Contents | Lock |
 |---|---|---|
-| 0–21 | The lot's data: calibration, lot expiry. Block 0 is two bytes and their CRC; the last two bytes of block 21 are the CRC of blocks 1–21 before them (both CRC-16/KERMIT, little-endian) | locked at the factory |
+| 0–21 | The lot's data: calibration, lot expiry (below). Block 0 is two bytes and their CRC; the last two bytes of block 21 are the CRC of blocks 1–21 before them (both CRC-16/KERMIT, little-endian) | locked at the factory |
 | 22–23 | What the meter writes (below) | writable |
 | 24–27 | Zero | locked |
+
+The **lot expiry** is the last byte of block 8: a count of months from 2020-05, so `0x2c` (44) is
+2024-01 and `0x58` (88) is 2027-09, as on the boxes of the two lots it was checked on. It's the only
+whole-byte field that differs between them by the 44 months between the two dates, and no field
+of any width holds the days between them. The app takes the lot as usable to the end of that
+month. The lot number printed on the cassette and the box (e.g. `278803`, GS1 `(10) 27880348`) is
+not stored in any obvious form (binary or BCD, either byte or bit order).
 
 Blocks 22–23 hold 5 bytes, all zero on a new cassette, written by the meter when it first winds the
 tape:

@@ -2,7 +2,7 @@
 <ul>
 <li><b>how many tests are left</b>;</li>
 <li><b>when the meter first used it</b>, and until when it accepts it: the meter allows 90 days from the first use;</li>
-<li>the <b>lot expiry</b>, once you enter it from the box (it's remembered for the whole lot).</li>
+<li>the <b>lot expiry</b>, read from the cassette's chip.</li>
 </ul>
 <p>With one tap, <b>extend</b> a cassette: ProrogaMi moves its first-use date later (by 30 days, or as set in the settings), so the meter keeps accepting it. The tests left are kept, the lot's expiry date is never changed, and the last change can be undone.</p>
 <p><b>Use it responsibly.</b> Kept well closed and away from heat and humidity, cassettes often last longer than 90 days, but not always. After extending one, check it with control solution, or against a fresh cassette on the same drop of blood, and stop using it if the readings drift.</p>

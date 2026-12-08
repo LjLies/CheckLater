@@ -37,8 +37,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -54,7 +52,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -90,9 +87,7 @@ import io.github.ljlies.prorogami.cassette.extendedFirstUse
 import io.github.ljlies.prorogami.cassette.hex
 import io.github.ljlies.prorogami.cassette.status
 import java.text.DateFormat
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.temporal.ChronoUnit
@@ -123,7 +118,6 @@ fun CassetteScreen(vm: CassetteViewModel, nfcEnabled: Boolean?, onSettings: () -
         onExtend = { vm.armExtend() },
         onUndo = { vm.armUndo() },
         onCancel = { vm.cancel() },
-        onLotExpiry = { vm.setLotExpiry(it) },
     )
 }
 
@@ -140,7 +134,6 @@ fun CassetteScaffold(
     onExtend: () -> Unit = {},
     onUndo: () -> Unit = {},
     onCancel: () -> Unit = {},
-    onLotExpiry: (LocalDate?) -> Unit = {},
 ) {
     val context = LocalContext.current
     Scaffold(
@@ -173,10 +166,11 @@ fun CassetteScaffold(
                     dump == null -> item { ScanPrompt(big = true) }
                     else -> {
                         val s = dump.state
-                        val status = s.status(today, state.lotExpiry)
-                        item { StatusCard(s, status, today, state.lotExpiry, onLotExpiry) }
+                        val lotExpiry = dump.lotExpiry
+                        val status = s.status(today, lotExpiry)
+                        item { StatusCard(s, status, today, lotExpiry) }
                         state.done?.let { done -> item { DoneCard(done, state.canUndo, onUndo) } }
-                        if (state.done == null) item { ActionCard(s, status, today, extendDays, state.canUndo, state.lotExpiry, onExtend, onUndo) }
+                        if (state.done == null) item { ActionCard(s, status, today, extendDays, state.canUndo, lotExpiry, onExtend, onUndo) }
                         val meterFirst = state.meterFirstUse
                         val first = s.firstUse
                         if (meterFirst != null && first != null && first > meterFirst && !s.unreadable) item {
@@ -295,12 +289,10 @@ private fun TestsRing(left: Int, color: Color) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StatusCard(s: MeterState, status: Status, today: LocalDate, lotExpiry: LocalDate?, onLotExpiry: (LocalDate?) -> Unit) {
+private fun StatusCard(s: MeterState, status: Status, today: LocalDate, lotExpiry: LocalDate?) {
     val good = status == Status.IN_USE || status == Status.NEW
     val accent = if (good) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-    var picking by rememberSaveable { mutableStateOf(false) }
     SoftCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TestsRing(s.testsLeft, accent)
@@ -343,46 +335,15 @@ private fun StatusCard(s: MeterState, status: Status, today: LocalDate, lotExpir
         Spacer(Modifier.padding(top = 4.dp))
         InfoRow(stringResource(R.string.first_use), s.firstUse?.show() ?: stringResource(if (s.isNew) R.string.not_yet else R.string.invalid))
         s.lastDay?.let { InfoRow(stringResource(R.string.period_end), it.show()) }
-        InfoRow(
-            stringResource(R.string.lot_expiry),
-            lotExpiry?.show() ?: stringResource(R.string.lot_expiry_unset),
-            action = stringResource(if (lotExpiry == null) R.string.set else R.string.change),
-        ) { picking = true }
-    }
-    if (picking) {
-        val picker = rememberDatePickerState(
-            initialSelectedDateMillis = lotExpiry?.atStartOfDay()?.toInstant(ZoneOffset.UTC)?.toEpochMilli(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { picking = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    picker.selectedDateMillis?.let {
-                        onLotExpiry(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate())
-                    }
-                    picking = false
-                }) { Text(stringResource(R.string.ok)) }
-            },
-            dismissButton = {
-                Row {
-                    if (lotExpiry != null) TextButton(onClick = { onLotExpiry(null); picking = false }) {
-                        Text(stringResource(R.string.clear))
-                    }
-                    TextButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) }
-                }
-            },
-        ) {
-            DatePicker(picker, title = { Text(stringResource(R.string.lot_expiry_pick), Modifier.padding(start = 24.dp, top = 16.dp)) })
-        }
+        lotExpiry?.let { InfoRow(stringResource(R.string.lot_expiry), it.show()) }
     }
 }
 
 @Composable
-private fun InfoRow(label: String, value: String, action: String? = null, onAction: () -> Unit = {}) {
+private fun InfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.bodyMedium)
-        if (action != null) TextButton(onClick = onAction) { Text(action) }
     }
 }
 

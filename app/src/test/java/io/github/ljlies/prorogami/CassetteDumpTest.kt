@@ -5,12 +5,16 @@ package io.github.ljlies.prorogami
 
 import io.github.ljlies.prorogami.cassette.CassetteDump
 import io.github.ljlies.prorogami.cassette.unhex
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.YearMonth
 
-/** Recognising a cassette by its lot data checksums, on two real lots. */
+/** Recognising a cassette by its lot data checksums, and its lot expiry, on two real lots. */
 class CassetteDumpTest {
     private val lotA = ("3020a097 d85a3213 1e461e46 672832a5 0a140c0e 10121411 1f640a0a 06581a16 0d090a2c 059a8876 " +
         "1bdf407e f800f1dd 00f1f1a9 45ffffff 7cffff2a 488bbd00 0006787c 00000023 3d464342 30240032 3c010f28 0000ae0d").split(" ")
@@ -27,6 +31,15 @@ class CassetteDumpTest {
         assertTrue(dump(lotA).isCassette)
         assertTrue(dump(lotB).isCassette)
         assertNotEquals(dump(lotA).lotKey, dump(lotB).lotKey)
+    }
+
+    @Test
+    fun lotExpiry() {
+        // As printed on the boxes
+        assertEquals(YearMonth.of(2024, 1), dump(lotA).lotExpiryMonth)
+        assertEquals(YearMonth.of(2027, 9), dump(lotB).lotExpiryMonth)
+        assertEquals(LocalDate.of(2027, 9, 30), dump(lotB).lotExpiry)
+        assertNull(dump(lotA.toMutableList().also { it[9] = "059a8877" }).lotExpiry)
     }
 
     @Test

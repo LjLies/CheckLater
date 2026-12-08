@@ -37,7 +37,7 @@ fun AppRoot(vm: CassetteViewModel, nfcEnabled: Boolean?) {
             Screen.MAIN -> CassetteScreen(vm, nfcEnabled, onSettings = { screen = Screen.SETTINGS }, insets = WindowInsets.safeDrawing)
             Screen.SETTINGS -> SettingsScreen(
                 vm,
-                onBack = { screen = Screen.MAIN; vm.refresh() },
+                onBack = { screen = Screen.MAIN },
                 onAbout = { screen = Screen.ABOUT },
             )
             Screen.ABOUT -> AboutScreen(onBack = { screen = Screen.SETTINGS })

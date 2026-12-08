@@ -39,11 +39,13 @@ class ScreenshotTest {
 
     private val today = LocalDate.of(2026, 11, 30)
 
-    /** Lot data of the cassettes the format was worked out on (blocks 0-21). */
-    private val lot = ("3020a097 d85a3213 1e461e46 672832a5 0a140c0e 10121411 1f640a0a 06581a16 0d090a2c 059a8876 " +
+    /** Lot data (blocks 0-21) of a lot expiring 2027-09, and of the one the format was worked out on, expired 2024-01. */
+    private val lot = ("3020a097 ff5a3212 1e461e46 642832a5 0a140c0e 10121411 1f640a0a 0658d2d5 cd0a0a58 b51a8559 " +
+        "1bef407e f800f1dd 00f1f1a9 45ffffff 79ffff29 4783b100 0006787c 0000001d 3844433d 35250032 3c010f28 0000df27").split(" ")
+    private val oldLot = ("3020a097 d85a3213 1e461e46 672832a5 0a140c0e 10121411 1f640a0a 06581a16 0d090a2c 059a8876 " +
         "1bdf407e f800f1dd 00f1f1a9 45ffffff 7cffff2a 488bbd00 0006787c 00000023 3d464342 30240032 3c010f28 0000ae0d").split(" ")
 
-    private fun dump(b22: String, b23: String) = CassetteDump(
+    private fun dump(b22: String, b23: String, lot: List<String> = this.lot) = CassetteDump(
         uid = "bd846684000104e0".unhex(), sysInfo = null,
         blocks = (lot + listOf(b22, b23, "00000000", "00000000", "00000000", "00000000")).map { it.unhex() },
         locked = List(28) { it !in 22..23 }, time = 1796043575225,
@@ -73,7 +75,7 @@ class ScreenshotTest {
         dump(a.joinToString("") { "%02x".format(it) }, b.joinToString("") { "%02x".format(it) })
     }
 
-    @Test fun inUse() = main(CassetteUiState(dump = inUse, lotExpiry = LocalDate.of(2027, 6, 30)), name = "2_in_use")
+    @Test fun inUse() = main(CassetteUiState(dump = inUse), name = "2_in_use")
 
     // 90 days over: first use 2026-08-05, 1 test used
     private val over = dump("e434018b", "aa000000")
@@ -104,7 +106,7 @@ class ScreenshotTest {
         )
     }
 
-    @Test fun lotExpired() = main(CassetteUiState(dump = over, lotExpiry = LocalDate.of(2024, 1, 30)), name = "6_lot_expired")
+    @Test fun lotExpired() = main(CassetteUiState(dump = dump("e434018b", "aa000000", oldLot)), name = "6_lot_expired")
 
     @Test fun about() = shoot("7_about") { AboutScreen(onBack = {}) }
 }
