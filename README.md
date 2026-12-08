@@ -16,8 +16,8 @@ Hold a cassette to the phone (the back of the phone on the cassette's label) to 
 - the **lot expiry**, once entered from the box (remembered for the whole lot).
 
 **Extend** moves the first-use date later, by 30 days or as set in the settings (14, 30, 60 or 90),
-never past today. The test count is kept, the lot's expiry date is never touched, and the last
-change can be undone. If the meter still refuses an extended cassette, take its batteries out for a
+never past today. The test count is kept, and the last change can be undone.
+If the meter still refuses an extended cassette, take its batteries out for a
 moment and set the clock again: until then the meter can remember a cassette it has seen.
 
 Holding a cassette to the phone opens the app even when it's closed; other NFC tags of the same kind don't (they're recognised by the lot data's checksums and passed on to other apps). Every scan stays on the phone
