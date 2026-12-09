@@ -6,6 +6,6 @@
 </ul>
 <p>Con un tocco, <b>proroga</b> una cassetta: CheckLater sposta più avanti la data del primo uso (di 30 giorni, o quanto impostato), così il glucometro continua ad accettarla. I test rimasti non cambiano, la scadenza del lotto non viene mai toccata, e l'ultima modifica si può annullare.</p>
 <p><b>Usala con responsabilità.</b> Ben chiuse e lontane da calore e umidità, le cassette spesso durano più di 90 giorni, ma non sempre. Dopo averne prorogata una, controllala con la soluzione di controllo, o confrontandola con una cassetta nuova sulla stessa goccia di sangue, e smetti di usarla se le misure si discostano.</p>
-<p>Come funziona: il chip della cassetta contiene i dati del lotto, bloccati in fabbrica, e pochi byte che il glucometro scrive quando avvolge il nastro per la prima volta (la data del primo uso, i test usati e un checksum). Il formato è stato ricostruito per questo progetto ed è documentato nel repository del codice sorgente.</p>
+<p>Come funziona: il chip della cassetta contiene i dati del lotto, bloccati in fabbrica, e pochi byte che il glucometro scrive quando avvolge il nastro per la prima volta (la data del primo uso, i test usati e un checksum). Il formato è documentato nel repository del codice sorgente.</p>
 <p>Avvicinare una cassetta al telefono apre l'app anche quando è chiusa. Le letture restano sul telefono e si possono esportare.</p>
 <p>Progetto indipendente: non affiliato, approvato o collegato a Roche. Accu-Chek è un marchio di Roche; i nomi dei prodotti servono solo a dire con cosa funziona l'app.</p>
