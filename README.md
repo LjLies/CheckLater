@@ -41,47 +41,11 @@ Releases are **pre-releases** for now.
 
 ## The cassette's chip
 
-An NXP ICODE SLI (ISO 15693): 28 blocks of 4 bytes.
-
-| Blocks | Contents | Lock |
-|---|---|---|
-| 0–21 | The lot's data: calibration, lot expiry (below). Block 0 is two bytes and their CRC; the last two bytes of block 21 are the CRC of blocks 1–21 before them (both CRC-16/KERMIT, little-endian) | locked at the factory |
-| 22–23 | What the meter writes (below) | writable |
-| 24–27 | Zero | locked |
-
-The **lot expiry** is the last byte of block 8: a count of months from 2020-05, so `0x2c` (44) is
-2024-01 and `0x58` (88) is 2027-09, as on the boxes of the two lots it was checked on. It's the only
-whole-byte field that differs between them by the 44 months between the two dates, and no field
-of any width holds the days between them. The app takes the lot as usable to the end of that
-month. The lot number printed on the cassette and the box (`278759` and `278803` for those two
-lots; GS1 `(10) 27880348` for the second) is not stored in any obvious form (binary or BCD, either
-byte or bit order). The two lot numbers also differ by 44, so with only these two lots the byte
-could as well be counting lots; it's read as the expiry because the meter needs that.
-
-Blocks 22–23 hold 5 bytes, all zero on a new cassette, written by the meter when it first winds the
-tape:
-
-| Byte | Meaning |
-|---|---|
-| 0–1 | First-use date, 16-bit little-endian: bits 15–9 = year − 2000, bits 8–5 = month − 1, bits 4–0 = day − 1 |
-| 2 | Tests used (0–50) |
-| 3–4 | CRC-16/KERMIT (poly 0x1021 reflected, init 0, no final XOR) of bytes 0–2, little-endian |
-
-Byte 3 is the last byte of block 22, byte 4 the first of block 23; the rest of block 23 is zero.
-For example, `5d35010f a5000000` is a first use on 2026-11-30 with 1 test used.
-
-What the meter does with it, from experiments:
-
-- It reads the test count from the chip on every insertion. A wrong CRC makes it report 0 tests.
-- It accepts the cassette until **first use + 89 days** (90 days counting the first), and shows the
-  earlier of that and the lot expiry. A first use on 2023-06-01 showed "expires 29 Aug 2023".
-- An impossible date (month 13, day 32, …) makes it report the cassette as defective.
-- It can remember a cassette it has seen; a battery reset clears that, but not the stored readings.
-- The date comes from the meter's clock, but setting the clock back doesn't revive an expired
-  cassette.
-
-The raw read/write tool these were found with is on the
-[`low-level-tool`](https://github.com/LjLies/CheckLater/tree/low-level-tool) branch.
+The chip is an NXP ICODE SLI (ISO 15693) of 28 blocks. The lot's data, including its expiry
+month, is locked at the factory; the meter writes the first-use date and the tests used into two
+writable blocks, with a checksum. CheckLater reads both and rewrites only the first-use date.
+What is known about the format, how it was found and what is still open is in
+[docs/chip.md](docs/chip.md).
 
 ## Building
 
