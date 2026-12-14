@@ -15,6 +15,7 @@ import java.time.YearMonth
  * Blocks 0-21 hold the lot's data (calibration, lot expiry) and are locked at the factory: the
  * lot expiry is the last byte of block 8, a count of months (see [lotExpiryMonth]).
  * Blocks 22-23 are the only writable ones: the meter keeps its [MeterState] there.
+ * docs/chip.md has the rest of what is known about the chip, and how it was found.
  */
 class CassetteDump(
     /** As Android reports it: least significant byte first (like Metrodroid's tagId). */
