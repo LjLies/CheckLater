@@ -1,11 +1,26 @@
 # CheckLater
 
 Reads Accu-Chek Mobile test cassettes over NFC and extends the 90 days the meter allows after a
-cassette's first use (Android, English and Italian).
+cassette's first use.
 
 > Independent project: not affiliated with, endorsed by or connected to Roche. Accu-Chek is a
 > trademark of Roche; product names are used only to say what the app works with. No warranty: use
 > at your own risk.
+
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="24%" alt="A cassette in use: tests left, first use, end of the 90 days and lot expiry">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="24%" alt="A cassette whose 90 days are over, with the Extend button">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="24%" alt="Extending: hold the cassette to the phone">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="24%" alt="An extended cassette, with Undo and the advice to check it">
+</p>
+
+## Installing
+
+- **F-Droid:** from the [LjL-Droid](https://github.com/LjLies/LjL-Droid) repository. Versions with
+  a hyphen in their number are betas, offered only with "unstable updates" on.
+- **APK:** from the [releases](https://github.com/LjLies/CheckLater/releases).
+
+The phone needs NFC, which is the only permission the app uses.
 
 ## Features
 
@@ -30,23 +45,6 @@ Kept well closed and away from heat and humidity, cassettes often last longer th
 always. After extending one, check it with control solution, or against a fresh cassette on the
 same drop of blood, and stop using it if the readings drift.
 
-## Installing
-
-Releases are **pre-releases** for now.
-
-- **F-Droid:** from the [LjL-Droid](https://github.com/LjLies/LjL-Droid) repository, with "unstable
-  updates" on (once the app has been added there).
-- **APK:** from the [releases](https://github.com/LjLies/CheckLater/releases), or a debug build from
-  the latest run under Actions.
-
-## The cassette's chip
-
-The chip is an NXP ICODE SLI (ISO 15693) of 28 blocks. The lot's data, including its expiry
-month, is locked at the factory; the meter writes the first-use date and the tests used into two
-writable blocks, with a checksum. CheckLater reads both and rewrites only the first-use date.
-What is known about the format, how it was found and what is still open is in
-[docs/chip.md](docs/chip.md).
-
 ## Building
 
 ```bash
@@ -61,16 +59,13 @@ Unit tests, and screenshots of the main screens rendered with Robolectric:
 
 Debug builds are signed with the throwaway key in `app/debug.keystore`, so they update each other.
 
-### Releases
+## The cassette's chip
 
-Like LjL's other apps (guide: LjLies/Android-Development). The release key lives outside the
-repository: locally in `~/.gradle/gradle.properties` (`releaseStoreFile`, `releaseStorePassword`),
-on GitHub as the secrets `RELEASE_KEYSTORE` (base64) and `RELEASE_STORE_PASSWORD`.
-
-To publish: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add
-`fastlane/metadata/android/*/changelogs/<versionCode>.txt`, then run the *Build* workflow by hand
-with "Publish a release" ticked (or push the tag `v<versionName>`). A `versionName` with a hyphen
-(`0.1.0-beta1`) is published as a pre-release.
+The chip is an NXP ICODE SLI (ISO 15693) of 28 blocks. The lot's data, including its expiry
+month, is locked at the factory; the meter writes the first-use date and the tests used into two
+writable blocks, with a checksum. CheckLater reads both and rewrites only the first-use date.
+What is known about the format, how it was found and what is still open is in
+[docs/chip.md](docs/chip.md).
 
 ## License
 
